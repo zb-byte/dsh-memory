@@ -58,7 +58,7 @@ export function resolveScopes(config, cwd) {
 
   // 只激活「最具体的那一个」路径 scope：personal 嵌在 work 之下时，personal 目录里
   // 看不到 work 的记忆。always 的 scope（例如 common）始终参与。
-  const active = pathScope === undefined ? [...always] : [...always, pathScope]
+  const active = pathScope === undefined || always.includes(pathScope) ? [...always] : [...always, pathScope]
   const primary = pathScope ?? always[0]
 
   return {

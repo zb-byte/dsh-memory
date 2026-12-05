@@ -11,7 +11,7 @@
  * 避免抹掉已有的描述、顺序和手改内容。
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, relative } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { parseFrontmatter, stringifyFrontmatter, summarize } from './frontmatter.js'
 import { describeHits, scanText } from './secrets.js'
@@ -206,7 +206,10 @@ export function writeMemory(scope, project, input, options = {}) {
   const file = targetFile(scope, project, slug)
   const previous = updating ? parseFrontmatter(readText(file)).data : {}
 
-  const description = String(input.description ?? previous.description ?? summarize(content))
+  const description = String(input.description ?? previous.description ?? summarize(content) ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 160) || slug
   const data = {
     name: slug,
     description,
@@ -290,7 +293,10 @@ export function deleteFiles(scopes, files) {
   const removed = []
   for (const file of files) {
     if (!existsSync(file)) continue
-    const scope = scopes.find((item) => file.startsWith(`${item.dir}/`))
+    const scope = scopes.find((item) => {
+      const rel = relative(item.dir, file)
+      return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel)
+    })
     if (scope === undefined) continue
     unlinkSync(file)
     removeIndexLine(scope, file)
