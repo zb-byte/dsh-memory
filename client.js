@@ -78,7 +78,7 @@ window.__ModuleLoader__.load({
       sessionEmpty: 'This session has not used memory yet.',
       sessionPending: 'pending',
       sessionInjection: 'Memory injected into this session',
-      sessionEmptyHint: 'This session has not called a memory tool yet. Ask the agent to search or remember something, and the calls will appear here.',
+      sessionEmptyHint: 'This session ({id}) has not called a memory tool yet. Each conversation only shows its own calls; open the conversation where you used memory. Ask the agent to search or remember something here to create one.',
       sessionChars: 'chars',
       createdEntry: 'created',
       updatedEntry: 'updated',
@@ -141,7 +141,7 @@ window.__ModuleLoader__.load({
       sessionEmpty: '本会话还没有用过记忆。',
       sessionPending: '等待结果',
       sessionInjection: '本会话注入的记忆',
-      sessionEmptyHint: '本会话还没有调用记忆工具。让 agent「搜一下记忆」或「记住…」就会产生记录；每次会话启动也会自动注入画像和索引。',
+      sessionEmptyHint: '本会话（{id}）还没有调用记忆工具。活动只统计当前会话；如果你在别的会话里用过记忆，请切到那个会话查看。在当前会话里让 agent「搜一下记忆」或「记住…」也会产生记录。',
       sessionChars: '字符',
       createdEntry: '新建',
       updatedEntry: '更新',
@@ -831,7 +831,11 @@ window.__ModuleLoader__.load({
       const [selected, setSelected] = useState(null)
 
       const load = useCallback(async () => {
-        if (typeof sessionId !== 'string' || sessionId === '') return
+        if (typeof sessionId !== 'string' || sessionId === '') {
+          setError('missing session id')
+          setLoading(false)
+          return
+        }
         setLoading(true)
         setError('')
         try {
@@ -881,7 +885,9 @@ window.__ModuleLoader__.load({
               'div',
               null,
               h('div', { className: 'dm-title' }, t('sessionTab')),
-              data === null ? null : h('div', { className: 'dm-root' }, data.cwd),
+              data === null
+                ? h('div', { className: 'dm-root' }, typeof sessionId === 'string' ? sessionId.slice(-8) : '—')
+                : h('div', { className: 'dm-root' }, `${data.sessionId.slice(-8)} · ${data.cwd}`),
             ),
             h(
               'div',
@@ -915,7 +921,7 @@ window.__ModuleLoader__.load({
             { className: 'dm-card dm-list' },
             h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionTimeline'))),
             calls.length === 0
-              ? h('div', { className: 'dm-empty' }, loading ? t('loading') : t('sessionEmptyHint'))
+              ? h('div', { className: 'dm-empty' }, loading ? t('loading') : t('sessionEmptyHint').replace('{id}', typeof sessionId === 'string' ? sessionId.slice(-8) : '—'))
               : h(
                   'div',
                   { className: 'dm-timeline' },
@@ -945,7 +951,7 @@ window.__ModuleLoader__.load({
             { className: 'dm-card dm-list' },
             h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionWrites'))),
             writes.length === 0
-              ? h('div', { className: 'dm-empty' }, t('sessionEmptyHint'))
+              ? h('div', { className: 'dm-empty' }, t('sessionEmptyHint').replace('{id}', typeof sessionId === 'string' ? sessionId.slice(-8) : '—'))
               : writes.map((write) =>
                   h(
                     'button',

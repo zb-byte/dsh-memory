@@ -92,7 +92,7 @@ test('注册的 POST 路由返回 JSON 信封', async () => {
   let registered
   const ctx = {
     inject(dependencies, callback) {
-      assert.equal(Array.from(dependencies).join(','), 'connection')
+      assert.equal(Array.from(dependencies).join(','), 'connection,sessions')
       callback(ctx)
     },
     get(name) {

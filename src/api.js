@@ -46,7 +46,7 @@ export function dispatch(config, body, ctx) {
   if (action === 'session') {
     const sessionId = String(body.sessionId ?? '')
     if (sessionId === '') throw new Error('sessionId is required')
-    const sessions = ctx?.get?.('sessions')
+    const sessions = ctx?.get?.('sessions') ?? ctx?.sessions
     const session = sessions?.get?.(sessionId)
     if (session === undefined) throw new Error('session not found')
     const data = sessionActivity(session)
@@ -80,7 +80,7 @@ export function dispatch(config, body, ctx) {
 
 /** 注册路由；等 connection 服务就绪，没有该服务时静默跳过（Host 仍可用）。 */
 export function registerMemoryApi(ctx, config) {
-  ctx.inject(['connection'], (scoped) => {
+  ctx.inject(['connection', 'sessions'], (scoped) => {
     const connection = scoped.get('connection')
     const register = connection?.fetch?.register
     if (typeof register !== 'function') return
