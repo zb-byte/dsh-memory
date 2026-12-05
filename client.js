@@ -294,6 +294,24 @@ window.__ModuleLoader__.load({
       )
     }
 
+    class Boundary extends React.Component {
+      constructor(props) {
+        super(props)
+        this.state = { error: null }
+      }
+
+      static getDerivedStateFromError(error) {
+        return { error }
+      }
+
+      render() {
+        if (this.state.error !== null) {
+          return h('div', { className: 'dm-page' }, h('div', { className: 'dm-error' }, String(this.state.error?.message ?? this.state.error)))
+        }
+        return this.props.children
+      }
+    }
+
     function Kpi({ label, value, hint }) {
       return h(
         'div',
@@ -887,7 +905,7 @@ window.__ModuleLoader__.load({
               h('div', { className: 'dm-title' }, t('sessionTab')),
               data === null
                 ? h('div', { className: 'dm-root' }, typeof sessionId === 'string' ? sessionId.slice(-8) : '—')
-                : h('div', { className: 'dm-root' }, `${data.sessionId.slice(-8)} · ${data.cwd}`),
+                : h('div', { className: 'dm-root' }, `${typeof data.sessionId === 'string' ? data.sessionId.slice(-8) : '—'} · ${data.cwd}`),
             ),
             h(
               'div',
@@ -904,7 +922,7 @@ window.__ModuleLoader__.load({
             h(Kpi, { label: t('sessionWrite'), value: String(counts.write), hint: '' }),
             h(Kpi, { label: t('sessionForget'), value: String(counts.forget), hint: '' }),
           ),
-          data === null
+          data === null || data.injection === undefined
             ? null
             : h(
                 'div',
@@ -981,7 +999,7 @@ window.__ModuleLoader__.load({
           const disposeMain = ctx.slots.inject('main', () =>
             ctx.slots.register(
               { name: 'main', key: 'dsh-memory', locale: NS },
-              (props) => h(MemoryPage, { ...props, t }),
+              (props) => h(Boundary, null, h(MemoryPage, { ...props, t })),
             ),
           )
           const disposeIcon = ctx.slots.inject('sidebar.panellist', () =>
@@ -999,7 +1017,7 @@ window.__ModuleLoader__.load({
           const disposeSession = ctx.slots.inject('conversation.view', () =>
             ctx.slots.register(
               { name: 'conversation.view', id: 'memory', order: 40, locale: NS, label: () => t('sessionTab') },
-              (props) => h(SessionMemoryPage, { ...props, t }),
+              (props) => h(Boundary, null, h(SessionMemoryPage, { ...props, t })),
             ),
           )
           return () => {

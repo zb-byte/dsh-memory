@@ -19,6 +19,7 @@ function fakeReact() {
   return {
     createElement: (type, props, ...children) => ({ type, props, children }),
     Fragment: 'Fragment',
+    Component: class { constructor(props) { this.props = props } },
     useState: (initial) => [initial, () => {}],
     useEffect: () => {},
     useMemo: (factory) => factory(),
@@ -90,6 +91,8 @@ test('apply 注册 locale、main 页和侧边栏图标', () => {
 
   const element = main.component({ t: (key) => key })
   assert.equal(typeof element.type, 'function')
-  const tree = element.type(element.props)
+  const page = element.children[0]
+  assert.equal(typeof page.type, 'function')
+  const tree = page.type(page.props)
   assert.equal(typeof tree, 'object')
 })
