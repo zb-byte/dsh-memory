@@ -47,6 +47,15 @@ test('catalog / entries / read / search 四个动作', () => {
   assert.equal(search.results[0].file, 'projects/demo/plan.md')
 })
 
+test('overview 动作返回仪表盘数据', () => {
+  const { config } = setup()
+  const data = dispatch(config, { action: 'overview' })
+  assert.equal(data.total.entries, 2)
+  assert.equal(data.total.projects, 1)
+  assert.equal(data.activity.length, 56)
+  assert.equal(data.entries.length, 2)
+})
+
 test('未知动作和未知 scope 报错', () => {
   const { config } = setup()
   assert.throws(() => dispatch(config, { action: 'nope' }), /unknown action/)
