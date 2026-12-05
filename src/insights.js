@@ -81,7 +81,17 @@ export function overview(scopes, root, now = Date.now()) {
   const byScope = scopes.map((scope) => {
     const own = entries.filter((entry) => entry.scope === scope.id)
     const typeCounts = Object.fromEntries(TYPES.map((type) => [type, 0]))
-    for (const entry of own) typeCounts[TYPES.includes(entry.type) ? entry.type : 'reference'] += 1
+    const scopeDays = new Map()
+    for (const entry of own) {
+      typeCounts[TYPES.includes(entry.type) ? entry.type : 'reference'] += 1
+      const key = dayKey(entry.updated)
+      scopeDays.set(key, (scopeDays.get(key) ?? 0) + 1)
+    }
+    const scopeActivity = []
+    for (let offset = 13; offset >= 0; offset -= 1) {
+      const date = dayKey(start - offset * DAY)
+      scopeActivity.push({ date, count: scopeDays.get(date) ?? 0 })
+    }
     return {
       id: scope.id,
       always: scope.always,
@@ -91,6 +101,7 @@ export function overview(scopes, root, now = Date.now()) {
       bytes: own.reduce((sum, entry) => sum + entry.bytes, 0),
       updated: own.reduce((max, entry) => Math.max(max, entry.updated), 0),
       byType: typeCounts,
+      activity: scopeActivity,
     }
   })
 
@@ -133,7 +144,7 @@ export function overview(scopes, root, now = Date.now()) {
     },
     byType,
     byScope,
-    projects: projects.slice(0, 12),
+    projects,
     activity,
     recent,
     health: {

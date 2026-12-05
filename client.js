@@ -79,6 +79,11 @@ window.__ModuleLoader__.load({
       sessionPending: 'pending',
       sessionInjection: 'Memory injected into this session',
       distribution: 'Call mix',
+      network: 'Memory network',
+      swimlane: 'Activity lanes',
+      last14: 'last 14 days',
+      kpiScopes: 'scopes',
+      entriesTitle: 'Entries',
       statusOk: 'ok',
       statusError: 'error',
       searchedScopes: 'searched',
@@ -159,6 +164,11 @@ window.__ModuleLoader__.load({
       sessionPending: '等待结果',
       sessionInjection: '本会话注入的记忆',
       distribution: '调用构成',
+      network: '记忆网络',
+      swimlane: '活动泳道',
+      last14: '近 14 天',
+      kpiScopes: '个范围',
+      entriesTitle: '全部条目',
       statusOk: '成功',
       statusError: '失败',
       searchedScopes: '搜索范围',
@@ -288,6 +298,60 @@ window.__ModuleLoader__.load({
       .dm-result:hover { background: var(--dsw-alias-bg-layer-2); }
       .dm-result-file { color: var(--dsw-alias-brand-primary); font-size: 10px; word-break: break-all; }
       .dm-result-line { margin-top: 2px; color: var(--dsw-alias-label-secondary); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dm-hero-main { position: relative; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 20px 22px; margin-bottom: 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 16px; background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, #a78bfa 16%, transparent), transparent 55%), var(--dsw-alias-bg-layer-1); overflow: hidden; }
+      .dm-hero-main::after { content: ''; position: absolute; inset: -40% 40% auto -20%; height: 120px; background: radial-gradient(circle, color-mix(in srgb, #60a5fa 22%, transparent), transparent 65%); pointer-events: none; }
+      .dm-hero-left { position: relative; z-index: 1; min-width: 190px; }
+      .dm-eyebrow { font-size: 9px; letter-spacing: 0.18em; color: var(--dsw-alias-label-secondary); margin-bottom: 6px; }
+      .dm-hero-kpis { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
+      .dm-mini { min-width: 88px; padding: 10px 12px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-bg-base) 55%, transparent); }
+      .dm-mini-label { display: block; font-size: 9px; color: var(--dsw-alias-label-secondary); }
+      .dm-mini-value { display: block; margin-top: 3px; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+      .dm-hero-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; position: relative; z-index: 1; }
+      .dm-bento { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 12px; margin-bottom: 14px; }
+      .dm-bento-right { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+      .dm-network-card { min-width: 0; }
+      .dm-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+      .dm-card-head .dm-pills { margin: 0; margin-left: auto; }
+      .dm-net { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .dm-net-col { min-width: 0; }
+      .dm-net-scope { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 11px; background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 12%, transparent), transparent 70%), var(--dsw-alias-bg-layer-2); color: inherit; text-align: left; cursor: pointer; position: relative; padding-bottom: 16px; }
+      .dm-net-scope::before { content: ''; position: absolute; inset: 0 0 auto; height: 2px; border-radius: 2px; background: var(--tone); opacity: 0.9; }
+      .dm-net-scope[data-active="true"] { border-color: var(--tone); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone) 40%, transparent); }
+      .dm-net-avatar { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--tone); border: 1px solid var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); }
+      .dm-net-body { display: flex; flex-direction: column; min-width: 0; }
+      .dm-net-name { font-size: 11px; font-weight: 650; }
+      .dm-net-meta { font-size: 9px; color: var(--dsw-alias-label-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .dm-net-count { margin-left: auto; font-size: 15px; font-weight: 650; color: var(--tone); }
+      .dm-net-scope .dm-typebar { position: absolute; left: 10px; right: 10px; bottom: 3px; height: 3px; margin: 0; }
+      .dm-net-children { position: relative; padding-left: 28px; margin-top: 6px; }
+      .dm-net-lines { position: absolute; left: 0; top: 0; }
+      .dm-net-project { display: flex; align-items: center; gap: 7px; width: 100%; height: 52px; margin-bottom: 6px; padding: 0 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 9px; background: var(--dsw-alias-bg-layer-1); color: inherit; font-size: 10px; text-align: left; cursor: pointer; }
+      .dm-net-project:hover { border-color: var(--tone); }
+      .dm-net-project[data-active="true"] { border-color: var(--tone); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone) 35%, transparent); }
+      .dm-net-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone); flex: none; }
+      .dm-net-project-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dm-net-project-count { margin-left: auto; color: var(--tone); font-weight: 650; }
+      .dm-net-empty { padding: 12px 0 0 28px; color: var(--dsw-alias-label-secondary); font-size: 10px; }
+      .dm-swim { display: flex; flex-direction: column; gap: 4px; }
+      .dm-swim-axis { display: flex; align-items: center; font-size: 8px; color: var(--dsw-alias-label-secondary); }
+      .dm-swim-axis-label { width: 72px; flex: none; }
+      .dm-swim-axis-cells { flex: 1; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; }
+      .dm-swim-axis-cells span { overflow: hidden; white-space: nowrap; }
+      .dm-swim-row { display: flex; align-items: center; gap: 4px; }
+      .dm-swim-label { width: 72px; flex: none; display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--dsw-alias-label-secondary); }
+      .dm-swim-label i { width: 6px; height: 6px; border-radius: 50%; }
+      .dm-swim-cells { flex: 1; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; align-items: end; height: 30px; }
+      .dm-swim-cell { display: flex; align-items: flex-end; height: 100%; }
+      .dm-swim-cell i { display: block; width: 100%; border-radius: 2px; }
+      .dm-swim-total { width: 26px; text-align: right; font-size: 9px; color: var(--dsw-alias-label-secondary); }
+      .dm-recent { display: flex; flex-direction: column; }
+      .dm-recent-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 0; border: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+      .dm-recent-row:last-child { border-bottom: 0; }
+      .dm-recent-tone { width: 3px; height: 26px; border-radius: 2px; flex: none; }
+      .dm-recent-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+      .dm-recent-name { font-size: 10px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dm-recent-desc { font-size: 9px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dm-recent-time { font-size: 9px; color: var(--dsw-alias-label-secondary); flex: none; }
       .dm-session-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .dm-session-hero { display: flex; align-items: center; gap: 12px; padding: 18px 20px; margin-bottom: 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent), transparent 62%), var(--dsw-alias-bg-layer-1); }
       .dm-session-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -338,11 +402,15 @@ window.__ModuleLoader__.load({
         .dm-charts { grid-template-columns: 1fr 1fr; }
         .dm-scopes { grid-template-columns: 1fr 1fr; }
         .dm-session-grid { grid-template-columns: 1fr; }
+        .dm-bento { grid-template-columns: 1fr; }
+        .dm-hero-kpis { width: 100%; }
+        .dm-hero-actions { width: 100%; }
       }
       @media (max-width: 680px) {
         .dm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .dm-charts { grid-template-columns: 1fr; }
         .dm-scopes { grid-template-columns: 1fr; }
+        .dm-net { grid-template-columns: 1fr; }
         .dm-search { width: 100%; max-width: none; }
         .dm-head-actions { width: 100%; }
       }
@@ -394,196 +462,6 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dm-kpi-label' }, label),
         h('div', { className: 'dm-kpi-value' }, value),
         h('div', { className: 'dm-kpi-hint' }, hint),
-      )
-    }
-
-    function Heatmap({ activity, t }) {
-      const max = Math.max(1, ...activity.map((day) => day.count))
-      const first = new Date(`${activity[0].date}T00:00:00`)
-      const offset = first.getDay()
-      const columns = Math.ceil((activity.length + offset) / 7)
-      const cell = 12
-      const gap = 3
-      const width = columns * (cell + gap)
-      const height = 7 * (cell + gap)
-      const rects = activity.map((day, index) => {
-        const slot = index + offset
-        const column = Math.floor(slot / 7)
-        const row = slot % 7
-        const level = day.count === 0 ? 0 : Math.min(4, 1 + Math.floor((day.count / max) * 3))
-        return h(
-          'rect',
-          {
-            key: day.date,
-            x: column * (cell + gap),
-            y: row * (cell + gap),
-            width: cell,
-            height: cell,
-            rx: 2,
-            fill: level === 0 ? 'var(--dsw-alias-bg-layer-2)' : 'var(--dsw-alias-brand-primary)',
-            opacity: level === 0 ? 1 : 0.22 + level * 0.2,
-          },
-          h('title', null, `${day.date} · ${day.count}`),
-        )
-      })
-      return h(
-        'div',
-        null,
-        h('div', { className: 'dm-card-title' }, t('activity')),
-        h('div', { className: 'dm-card-sub' }, t('activityHint')),
-        h(
-          'svg',
-          { className: 'dm-heat', viewBox: `0 0 ${width} ${height}`, role: 'img' },
-          h('style', null, '.dm-heat text{font-size:8px;fill:var(--dsw-alias-label-secondary)}'),
-          rects,
-        ),
-        h(
-          'div',
-          { className: 'dm-legend' },
-          h('span', null, '0'),
-          [0, 1, 2, 3, 4].map((level) =>
-            h('i', {
-              key: level,
-              style:
-                level === 0
-                  ? { background: 'var(--dsw-alias-bg-layer-2)' }
-                  : { background: 'var(--dsw-alias-brand-primary)', opacity: String(0.22 + level * 0.2) },
-            }),
-          ),
-          h('span', null, String(max)),
-        ),
-      )
-    }
-
-    function Bars({ activity, t }) {
-      const days = activity.slice(-7)
-      const max = Math.max(1, ...days.map((day) => day.count))
-      const width = 280
-      const height = 108
-      const base = 88
-      const slot = width / days.length
-      const bar = Math.min(24, slot - 10)
-      return h(
-        'div',
-        null,
-        h('div', { className: 'dm-card-title' }, t('last7')),
-        h('div', { className: 'dm-card-sub' }, ' '),
-        h(
-          'svg',
-          { className: 'dm-bars', viewBox: `0 0 ${width} ${height}`, width: '100%', height: 108, role: 'img' },
-          days.map((day, index) => {
-            const barHeight = day.count === 0 ? 2 : Math.max(3, Math.round((day.count / max) * (base - 16)))
-            const x = index * slot + (slot - bar) / 2
-            return h(
-              'g',
-              { key: day.date },
-              h('rect', {
-                x,
-                y: base - barHeight,
-                width: bar,
-                height: barHeight,
-                rx: 3,
-                fill: 'var(--dsw-alias-brand-primary)',
-                opacity: day.count === 0 ? 0.2 : 0.85,
-              }),
-              h('text', { x: x + bar / 2, y: base - barHeight - 4, textAnchor: 'middle' }, day.count === 0 ? '' : String(day.count)),
-              h('text', { x: x + bar / 2, y: base + 14, textAnchor: 'middle' }, day.date.slice(5)),
-            )
-          }),
-        ),
-      )
-    }
-
-    function Donut({ byType, total, t }) {
-      const parts = TYPES.map((type) => ({ type, value: byType[type] ?? 0 })).filter((part) => part.value > 0)
-      const sum = parts.reduce((acc, part) => acc + part.value, 0) || 1
-      const radius = 42
-      const circumference = 2 * Math.PI * radius
-      let offset = 0
-      const circles = parts.map((part) => {
-        const length = (part.value / sum) * circumference
-        const circle = h('circle', {
-          key: part.type,
-          cx: 60,
-          cy: 60,
-          r: radius,
-          fill: 'none',
-          stroke: TYPE_COLORS[part.type],
-          strokeWidth: 14,
-          strokeDasharray: `${length} ${circumference - length}`,
-          strokeDashoffset: -offset,
-          transform: 'rotate(-90 60 60)',
-        })
-        offset += length
-        return circle
-      })
-      return h(
-        'div',
-        null,
-        h('div', { className: 'dm-card-title' }, t('types')),
-        h('div', { className: 'dm-card-sub' }, ' '),
-        h(
-          'div',
-          { className: 'dm-donut' },
-          h(
-            'svg',
-            { viewBox: '0 0 120 120', role: 'img' },
-            h('circle', { cx: 60, cy: 60, r: radius, fill: 'none', stroke: 'var(--dsw-alias-bg-layer-2)', strokeWidth: 14 }),
-            circles,
-            h('text', { className: 'dm-donut-center', x: 60, y: 62, textAnchor: 'middle' }, String(total)),
-            h('text', { className: 'dm-donut-sub', x: 60, y: 76, textAnchor: 'middle' }, t('kpiEntries')),
-          ),
-          h(
-            'div',
-            { className: 'dm-type-list' },
-            TYPES.map((type) =>
-              h(
-                'div',
-                { key: type, className: 'dm-type-row' },
-                h('i', { style: { background: TYPE_COLORS[type] } }),
-                h('span', null, typeLabel(t, type)),
-                h('b', null, String(byType[type] ?? 0)),
-              ),
-            ),
-          ),
-        ),
-      )
-    }
-
-    function ScopeCard({ scope, projects, t }) {
-      const total = scope.entries || 1
-      const segments = TYPES.map((type) =>
-        h('span', {
-          key: type,
-          style: { width: `${((scope.byType[type] ?? 0) / total) * 100}%`, background: TYPE_COLORS[type] },
-        }),
-      )
-      const top = projects
-        .filter((project) => project.scope === scope.id)
-        .slice(0, 3)
-        .map((project) => project.key)
-        .join(' · ')
-      return h(
-        'div',
-        { className: 'dm-card' },
-        h(
-          'div',
-          { className: 'dm-scope-head' },
-          scope.id,
-          h('span', { className: 'dm-badge' }, scope.always ? t('always') : String(scope.paths.length)),
-        ),
-        h('div', { className: 'dm-scope-value' }, String(scope.entries)),
-        h('div', { className: 'dm-scope-meta' }, `${scope.projects} ${t('kpiProjects')} · ${fmtBytes(scope.bytes)} · ${fmtDate(scope.updated)}`),
-        h('div', { className: 'dm-typebar' }, segments),
-        h(
-          'div',
-          { className: 'dm-type-mini' },
-          h('span', null, `${t('user')} ${scope.byType.user ?? 0}`),
-          h('span', null, `${t('feedback')} ${scope.byType.feedback ?? 0}`),
-          h('span', null, `${t('project')} ${scope.byType.project ?? 0}`),
-          h('span', null, `${t('reference')} ${scope.byType.reference ?? 0}`),
-        ),
-        top === '' ? null : h('div', { className: 'dm-scope-meta' }, top),
       )
     }
 
@@ -657,6 +535,183 @@ window.__ModuleLoader__.load({
       )
     }
 
+    const PALETTE = ['#60a5fa', '#a78bfa', '#34d399', '#f472b6', '#fbbf24', '#22d3ee', '#fb7185', '#4ade80']
+    const SCOPE_COLORS = ['#60a5fa', '#a78bfa', '#34d399', '#f472b6']
+
+    function colorOf(key) {
+      let hash = 0
+      for (let i = 0; i < key.length; i += 1) hash = (hash * 31 + key.charCodeAt(i)) % 997
+      return PALETTE[hash % PALETTE.length]
+    }
+
+    function MiniKpi({ label, value, tone }) {
+      return h(
+        'div',
+        { className: 'dm-mini' },
+        h('span', { className: 'dm-mini-label' }, label),
+        h('span', { className: 'dm-mini-value', style: tone === undefined ? undefined : { color: tone } }, value),
+      )
+    }
+
+    function Network({ scopes, projects, scopeFilter, projectFilter, onPick, t }) {
+      return h(
+        'div',
+        { className: 'dm-net' },
+        scopes.map((scope, index) => {
+          const color = SCOPE_COLORS[index % SCOPE_COLORS.length]
+          const list = projects.filter((project) => project.scope === scope.id)
+          const height = Math.max(24, list.length * 58)
+          return h(
+            'div',
+            { key: scope.id, className: 'dm-net-col' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dm-net-scope',
+                'data-active': String(scopeFilter === scope.id && projectFilter === null),
+                style: { '--tone': color },
+                onClick: () => onPick(scope.id, null),
+              },
+              h('span', { className: 'dm-net-avatar' }, scope.id.slice(0, 1).toUpperCase()),
+              h(
+                'span',
+                { className: 'dm-net-body' },
+                h('span', { className: 'dm-net-name' }, scope.id),
+                h('span', { className: 'dm-net-meta' }, `${scope.entries} ${t('kpiEntries')} · ${scope.projects} ${t('kpiProjects')}`),
+              ),
+              h('span', { className: 'dm-net-count' }, String(scope.entries)),
+              h(
+                'span',
+                { className: 'dm-typebar' },
+                TYPES.map((type) =>
+                  h('span', {
+                    key: type,
+                    style: {
+                      width: `${((scope.byType[type] ?? 0) / Math.max(1, scope.entries)) * 100}%`,
+                      background: TYPE_COLORS[type],
+                    },
+                  }),
+                ),
+              ),
+            ),
+            list.length === 0
+              ? h('div', { className: 'dm-net-empty' }, '—')
+              : h(
+                  'div',
+                  { className: 'dm-net-children' },
+                  h(
+                    'svg',
+                    { className: 'dm-net-lines', width: 26, height, viewBox: `0 0 26 ${height}`, 'aria-hidden': true },
+                    h('path', { d: `M13 0 V${height}`, stroke: color, strokeWidth: 1.5, fill: 'none', opacity: 0.35 }),
+                    list.map((project, i) =>
+                      h('path', {
+                        key: project.key,
+                        d: `M13 ${i * 58 + 29} C 19 ${i * 58 + 29}, 22 ${i * 58 + 29}, 26 ${i * 58 + 29}`,
+                        stroke: colorOf(`${project.scope}:${project.key}`),
+                        strokeWidth: 1.5,
+                        fill: 'none',
+                        opacity: 0.6,
+                      }),
+                    ),
+                  ),
+                  list.map((project) =>
+                    h(
+                      'button',
+                      {
+                        key: project.key,
+                        type: 'button',
+                        className: 'dm-net-project',
+                        'data-active': String(scopeFilter === project.scope && projectFilter === project.key),
+                        style: { '--tone': colorOf(`${project.scope}:${project.key}`) },
+                        onClick: () => onPick(project.scope, project.key),
+                      },
+                      h('span', { className: 'dm-net-dot' }),
+                      h('span', { className: 'dm-net-project-name' }, project.key),
+                      h('span', { className: 'dm-net-project-count' }, String(project.count)),
+                    ),
+                  ),
+                ),
+          )
+        }),
+      )
+    }
+
+    function Swimlane({ scopes, t }) {
+      const activityOf = (scope) => (Array.isArray(scope.activity) ? scope.activity : [])
+      const max = Math.max(1, ...scopes.flatMap((scope) => activityOf(scope).map((day) => day.count)))
+      const dates = activityOf(scopes[0] ?? {})
+      return h(
+        'div',
+        { className: 'dm-swim' },
+        h(
+          'div',
+          { className: 'dm-swim-axis' },
+          h('span', { className: 'dm-swim-axis-label' }, ''),
+          h(
+            'div',
+            { className: 'dm-swim-axis-cells' },
+            dates.map((day, index) =>
+              index % 3 === 0 ? h('span', { key: day.date }, day.date.slice(5)) : h('span', { key: day.date }, ''),
+            ),
+          ),
+        ),
+        scopes.map((scope, scopeIndex) => {
+          const color = SCOPE_COLORS[scopeIndex % SCOPE_COLORS.length]
+          return h(
+            'div',
+            { key: scope.id, className: 'dm-swim-row' },
+            h('span', { className: 'dm-swim-label' }, h('i', { style: { background: color } }), scope.id),
+            h(
+              'div',
+              { className: 'dm-swim-cells' },
+              activityOf(scope).map((day) =>
+                h(
+                  'span',
+                  { key: day.date, className: 'dm-swim-cell', title: `${day.date} · ${day.count}` },
+                  h('i', {
+                    style: {
+                      height: `${Math.max(2, Math.round((day.count / max) * 26))}px`,
+                      background: color,
+                      opacity: day.count === 0 ? 0.15 : 0.9,
+                    },
+                  }),
+                ),
+              ),
+            ),
+            h('span', { className: 'dm-swim-total' }, String(activityOf(scope).reduce((sum, day) => sum + day.count, 0))),
+          )
+        }),
+      )
+    }
+
+    function Recent({ entries, onOpen, t }) {
+      if (entries.length === 0) return h('div', { className: 'dm-empty' }, t('empty'))
+      return h(
+        'div',
+        { className: 'dm-recent' },
+        entries.map((entry) =>
+          h(
+            'button',
+            {
+              key: `${entry.scope}:${entry.file}`,
+              type: 'button',
+              className: 'dm-recent-row',
+              onClick: () => onOpen(entry),
+            },
+            h('i', { className: 'dm-recent-tone', style: { background: colorOf(`${entry.scope}:${entry.project ?? ''}`) } }),
+            h(
+              'span',
+              { className: 'dm-recent-body' },
+              h('span', { className: 'dm-recent-name' }, entry.name),
+              h('span', { className: 'dm-recent-desc' }, entry.description),
+            ),
+            h('span', { className: 'dm-recent-time' }, fmtDate(entry.updated)),
+          ),
+        ),
+      )
+    }
+
     function MemoryPage({ t }) {
       const [data, setData] = useState(null)
       const [error, setError] = useState('')
@@ -664,6 +719,7 @@ window.__ModuleLoader__.load({
       const [queryText, setQueryText] = useState('')
       const [results, setResults] = useState(null)
       const [scopeFilter, setScopeFilter] = useState(null)
+      const [projectFilter, setProjectFilter] = useState(null)
       const [typeFilter, setTypeFilter] = useState(null)
       const [selected, setSelected] = useState(null)
 
@@ -697,13 +753,13 @@ window.__ModuleLoader__.load({
         return () => clearTimeout(timer)
       }, [queryText])
 
-      const openEntry = useCallback(async (scope, file, name) => {
-        setSelected({ scope, file, name, content: '', loading: true })
+      const openEntry = useCallback(async (entry) => {
+        setSelected({ scope: entry.scope, file: entry.file, name: entry.name, content: '', loading: true })
         try {
-          const value = await query({ action: 'read', scope, file })
-          setSelected({ scope, file, name, content: value.content, loading: false })
+          const value = await query({ action: 'read', scope: entry.scope, file: entry.file })
+          setSelected({ scope: entry.scope, file: entry.file, name: entry.name, content: value.content, loading: false })
         } catch (cause) {
-          setSelected({ scope, file, name, content: '', loading: false, error: String(cause?.message ?? cause) })
+          setSelected({ scope: entry.scope, file: entry.file, name: entry.name, content: '', loading: false, error: String(cause?.message ?? cause) })
         }
       }, [])
 
@@ -712,12 +768,17 @@ window.__ModuleLoader__.load({
         return data.entries.filter(
           (entry) =>
             (scopeFilter === null || entry.scope === scopeFilter) &&
+            (projectFilter === null || entry.project === projectFilter) &&
             (typeFilter === null || entry.type === typeFilter),
         )
-      }, [data, scopeFilter, typeFilter])
+      }, [data, scopeFilter, projectFilter, typeFilter])
 
       const scopes = data?.byScope ?? []
       const total = data?.total
+      const pick = (scope, project) => {
+        setScopeFilter(scope)
+        setProjectFilter(project)
+      }
 
       return h(
         'div',
@@ -727,24 +788,35 @@ window.__ModuleLoader__.load({
           'div',
           { className: 'dm-wrap' },
           h(
-            'div',
-            { className: 'dm-head' },
+            'header',
+            { className: 'dm-hero-main' },
             h(
               'div',
-              null,
+              { className: 'dm-hero-left' },
+              h('div', { className: 'dm-eyebrow' }, 'MEMORY STORE'),
               h('div', { className: 'dm-title' }, t('title')),
               data === null ? null : h('div', { className: 'dm-root' }, data.root),
             ),
+            data === null
+              ? null
+              : h(
+                  'div',
+                  { className: 'dm-hero-kpis' },
+                  h(MiniKpi, { label: t('kpiEntries'), value: String(total.entries) }),
+                  h(MiniKpi, { label: t('kpiProjects'), value: String(total.projects) }),
+                  h(MiniKpi, { label: t('kpiAdded'), value: String(total.added7), tone: '#34d399' }),
+                  h(MiniKpi, { label: t('kpiBytes'), value: fmtBytes(total.bytes), tone: '#a78bfa' }),
+                ),
             h(
               'div',
-              { className: 'dm-head-actions' },
+              { className: 'dm-hero-actions' },
               h('input', {
                 className: 'dm-search',
                 value: queryText,
                 placeholder: t('search'),
                 onChange: (event) => setQueryText(event.target.value),
               }),
-              h('button', { className: 'dm-btn', type: 'button', onClick: () => load() }, t('refresh')),
+              h('button', { className: 'dm-btn', type: 'button', onClick: load }, t('refresh')),
             ),
           ),
           error === '' ? null : h('div', { className: 'dm-error' }, `${t('failed')} ${error}`),
@@ -755,28 +827,57 @@ window.__ModuleLoader__.load({
                 null,
                 h(
                   'div',
-                  { className: 'dm-kpis' },
-                  h(Kpi, {
-                    label: t('kpiEntries'),
-                    value: String(total.entries),
-                    hint: t('hint30').replace('{n}', String(total.added30)),
-                  }),
-                  h(Kpi, { label: t('kpiProjects'), value: String(total.projects), hint: t('hintScopes').replace('{n}', String(total.scopes)) }),
-                  h(Kpi, { label: t('kpiAdded'), value: String(total.added7), hint: t('hint30').replace('{n}', String(total.added30)) }),
-                  h(Kpi, { label: t('kpiUpdated'), value: String(total.updated7), hint: t('hintTotal').replace('{n}', String(total.entries)) }),
-                  h(Kpi, { label: t('kpiBytes'), value: fmtBytes(total.bytes), hint: '' }),
-                ),
-                h(
-                  'div',
-                  { className: 'dm-charts' },
-                  h('div', { className: 'dm-card' }, h(Heatmap, { activity: data.activity, t })),
-                  h('div', { className: 'dm-card' }, h(Bars, { activity: data.activity, t })),
-                  h('div', { className: 'dm-card' }, h(Donut, { byType: data.byType, total: total.entries, t })),
-                ),
-                h(
-                  'div',
-                  { className: 'dm-scopes' },
-                  scopes.map((scope) => h(ScopeCard, { key: scope.id, scope, projects: data.projects, t })),
+                  { className: 'dm-bento' },
+                  h(
+                    'div',
+                    { className: 'dm-card dm-network-card' },
+                    h(
+                      'div',
+                      { className: 'dm-card-head' },
+                      h('div', { className: 'dm-card-title' }, t('network')),
+                      h(
+                        'div',
+                        { className: 'dm-pills' },
+                        h('span', { className: 'dm-pill' }, `${scopes.length} ${t('kpiScopes')}`),
+                        h('span', { className: 'dm-pill' }, `${total.projects} ${t('kpiProjects')}`),
+                        h('span', { className: 'dm-pill' }, `${total.entries} ${t('kpiEntries')}`),
+                      ),
+                    ),
+                    h(Network, {
+                      scopes,
+                      projects: data.projects,
+                      scopeFilter,
+                      projectFilter,
+                      onPick: pick,
+                      t,
+                    }),
+                  ),
+                  h(
+                    'div',
+                    { className: 'dm-bento-right' },
+                    h(
+                      'div',
+                      { className: 'dm-card' },
+                      h(
+                        'div',
+                        { className: 'dm-card-head' },
+                        h('div', { className: 'dm-card-title' }, t('swimlane')),
+                        h('div', { className: 'dm-muted' }, t('last14')),
+                      ),
+                      h(Swimlane, { scopes, t }),
+                    ),
+                    h(
+                      'div',
+                      { className: 'dm-card dm-recent-card' },
+                      h(
+                        'div',
+                        { className: 'dm-card-head' },
+                        h('div', { className: 'dm-card-title' }, t('recent')),
+                        h('div', { className: 'dm-muted' }, `${data.recent.length}`),
+                      ),
+                      h(Recent, { entries: data.recent.slice(0, 7), onOpen: openEntry, t }),
+                    ),
+                  ),
                 ),
                 h(Health, { health: data.health, t }),
                 h(
@@ -785,10 +886,10 @@ window.__ModuleLoader__.load({
                   h(
                     'div',
                     { className: 'dm-list-head' },
-                    h('div', { className: 'dm-list-title' }, queryText.trim() === '' ? t('recent') : t('results')),
+                    h('div', { className: 'dm-list-title' }, queryText.trim() === '' ? t('entriesTitle') : t('results')),
                     h(
                       'button',
-                      { type: 'button', className: 'dm-chip', 'data-active': String(scopeFilter === null), onClick: () => setScopeFilter(null) },
+                      { type: 'button', className: 'dm-chip', 'data-active': String(scopeFilter === null), onClick: () => pick(null, null) },
                       t('allScopes'),
                     ),
                     scopes.map((scope) =>
@@ -799,11 +900,18 @@ window.__ModuleLoader__.load({
                           type: 'button',
                           className: 'dm-chip',
                           'data-active': String(scopeFilter === scope.id),
-                          onClick: () => setScopeFilter(scope.id),
+                          onClick: () => pick(scope.id, null),
                         },
                         scope.id,
                       ),
                     ),
+                    projectFilter === null
+                      ? null
+                      : h(
+                          'button',
+                          { type: 'button', className: 'dm-chip', 'data-active': 'true', onClick: () => setProjectFilter(null) },
+                          `${projectFilter} ×`,
+                        ),
                     h(
                       'button',
                       { type: 'button', className: 'dm-chip', 'data-active': String(typeFilter === null), onClick: () => setTypeFilter(null) },
@@ -835,7 +943,8 @@ window.__ModuleLoader__.load({
                                 key: `${result.scope}:${result.file}`,
                                 type: 'button',
                                 className: 'dm-result',
-                                onClick: () => openEntry(result.scope, result.file, result.file.split('/').pop()),
+                                onClick: () =>
+                                  openEntry({ scope: result.scope, file: result.file, name: result.file.split('/').pop() }),
                               },
                               h('div', { className: 'dm-result-file' }, `${result.scope} · ${result.file}`),
                               result.matches.map((match) =>
@@ -867,10 +976,7 @@ window.__ModuleLoader__.load({
                             : entries.slice(0, 100).map((entry) =>
                                 h(
                                   'tr',
-                                  {
-                                    key: `${entry.scope}:${entry.file}`,
-                                    onClick: () => openEntry(entry.scope, entry.file, entry.name),
-                                  },
+                                  { key: `${entry.scope}:${entry.file}`, onClick: () => openEntry(entry) },
                                   h(
                                     'td',
                                     null,

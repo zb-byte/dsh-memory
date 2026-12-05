@@ -71,6 +71,7 @@ test('概览统计条目、项目、类型和活动', () => {
   assert.equal(data.byType.reference, 2)
   assert.equal(data.byScope.find((scope) => scope.id === 'work').entries, 4)
   assert.equal(data.byScope.find((scope) => scope.id === 'home').entries, 1)
+  assert.equal(data.byScope[0].activity.length, 14)
   assert.equal(data.activity.length, 56)
   assert.equal(data.recent.length, 5)
   assert.equal(data.projects[0].key, 'demo')
