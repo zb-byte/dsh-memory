@@ -20,7 +20,7 @@ function unquote(value) {
 
 function quote(value) {
   const plain = /^[A-Za-z0-9\u4e00-\u9fff（(]/.test(value)
-  const risky = value.includes(': ') || value.includes('"') || /[\n\r\t]/.test(value) || /^\s|\s$/.test(value)
+  const risky = value.includes(': ') || value.includes(' #') || value.includes('"') || /[\n\r\t]/.test(value) || /^\s|\s$/.test(value)
   return plain && !risky ? value : JSON.stringify(value)
 }
 

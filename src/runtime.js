@@ -4,25 +4,25 @@
 import { resolveScopes } from './scope.js'
 
 /** 取这次会话实际生效的目录；拿不到就返回 undefined（范围按 fail-closed 处理）。 */
-export function cwdOf(ctx, agent) {
-  const session = agent?.session
-  if (session === undefined) return undefined
+export function cwdOf(ctx, agent, session) {
+  const target = session ?? agent?.session
+  if (target === undefined) return undefined
   const workingDirectory = ctx.get('workingDirectory')
   if (workingDirectory !== undefined) {
     try {
-      const dir = workingDirectory.get(session)
+      const dir = workingDirectory.get(target)
       if (typeof dir === 'string' && dir !== '') return dir
     } catch {
       // 会话还没登记目录时继续走 header
     }
   }
-  const header = session.header
+  const header = target.header
   return typeof header?.cwd === 'string' ? header.cwd : undefined
 }
 
 /** 当前会话的范围快照。 */
-export function scopeOf(ctx, config, agent) {
-  const cwd = cwdOf(ctx, agent)
+export function scopeOf(ctx, config, agent, session) {
+  const cwd = cwdOf(ctx, agent, session)
   return { cwd, ...resolveScopes(config, cwd) }
 }
 

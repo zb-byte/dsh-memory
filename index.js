@@ -28,9 +28,9 @@ export function apply(ctx, rawConfig = {}) {
     name: 'memory:durable',
     order: 700,
     interpolate: false,
-    text: ({ agent }) => {
-      if (agent === undefined) return ''
-      const resolved = scopeOf(ctx, config, agent)
+    text: ({ agent, session }) => {
+      if (agent === undefined && session === undefined) return ''
+      const resolved = scopeOf(ctx, config, agent, session)
       return buildDigest({ config, cwd: resolved.cwd, resolved })
     },
   })

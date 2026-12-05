@@ -87,6 +87,7 @@ One memory is one file. Writing appends a line to the matching index; indexes ar
 - The store is plain text: anyone who can read the directory can read the memories.
 - `valid_until` is recorded but not enforced.
 - Editing files outside the tools does not trigger a commit.
+- Writes assume a single writer; there is no file lock.
 
 ## License
 
