@@ -73,8 +73,6 @@ window.__ModuleLoader__.load({
       context: 'Context',
       write: 'Write',
       forget: 'Forget',
-      callsHint: 'sum of the four memory tools',
-      ofWhich: 'of which',
       turns: 'turns',
       toolMix: 'Tool mix',
       recallSummary: 'Recall summary',
@@ -177,8 +175,6 @@ window.__ModuleLoader__.load({
       context: '上下文',
       write: '写入',
       forget: '遗忘',
-      callsHint: '四类记忆工具之和',
-      ofWhich: '其中',
       turns: '轮',
       toolMix: '工具构成',
       recallSummary: '召回摘要',
@@ -430,15 +426,6 @@ window.__ModuleLoader__.load({
       .dm-write-top { display: flex; align-items: center; gap: 6px; }
       .dm-write-name { font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .dm-write-desc { font-size: 10px; color: var(--dsw-alias-label-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-      .dm-call-kpis { align-items: stretch; }
-      .dm-call-total { min-width: 150px; padding: 10px 12px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-bg-base) 55%, transparent); display: flex; flex-direction: column; }
-      .dm-mini-sub { font-size: 9px; color: var(--dsw-alias-label-secondary); margin-top: 2px; }
-      .dm-stack.dm-stack-mini { height: 4px; margin-top: 7px; }
-      .dm-call-children { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: color-mix(in srgb, var(--dsw-alias-bg-base) 55%, transparent); }
-      .dm-of { font-size: 9px; color: var(--dsw-alias-label-secondary); }
-      .dm-call-child { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; color: var(--dsw-alias-label-secondary); }
-      .dm-call-child i { width: 6px; height: 6px; border-radius: 2px; }
-      .dm-call-child b { font-size: 11px; color: var(--dsw-alias-label-primary); }
       .dm-live { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 9px; color: var(--dsw-alias-state-success-primary); }
       .dm-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-state-success-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-success-primary) 20%, transparent); animation: dm-pulse 1.8s ease-in-out infinite; }
       @keyframes dm-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
@@ -1702,50 +1689,11 @@ window.__ModuleLoader__.load({
             ),
             h(
               'div',
-              { className: 'dm-hero-kpis dm-call-kpis' },
-              h(
-                'div',
-                { className: 'dm-call-total', title: t('callsHint') },
-                h('span', { className: 'dm-mini-label' }, t('sessionCalls')),
-                h('span', { className: 'dm-mini-value' }, String(counts.total)),
-                h('span', { className: 'dm-mini-sub' }, t('callsHint')),
-                h(
-                  'div',
-                  { className: 'dm-stack dm-stack-mini' },
-                  [
-                    ['memory_context', counts.context],
-                    ['memory_search', counts.search],
-                    ['memory_write', counts.write],
-                    ['memory_forget', counts.forget],
-                  ].map(([name, value]) =>
-                    value === 0
-                      ? null
-                      : h('span', {
-                          key: name,
-                          style: { width: `${(value / Math.max(1, counts.total)) * 100}%`, background: TOOL_COLORS[name] },
-                        }),
-                  ),
-                ),
-              ),
-              h(
-                'div',
-                { className: 'dm-call-children' },
-                h('span', { className: 'dm-of' }, t('ofWhich')),
-                [
-                  ['memory_context', counts.context],
-                  ['memory_search', counts.search],
-                  ['memory_write', counts.write],
-                  ['memory_forget', counts.forget],
-                ].map(([name, value]) =>
-                  h(
-                    'span',
-                    { key: name, className: 'dm-call-child', title: toolLabel(t, name) },
-                    h('i', { style: { background: TOOL_COLORS[name] } }),
-                    h('span', null, toolLabel(t, name)),
-                    h('b', null, String(value)),
-                  ),
-                ),
-              ),
+              { className: 'dm-hero-kpis' },
+              h(MiniKpi, { label: t('context'), value: String(counts.context), tone: TOOL_COLORS.memory_context }),
+              h(MiniKpi, { label: t('sessionSearch'), value: String(counts.search), tone: TOOL_COLORS.memory_search }),
+              h(MiniKpi, { label: t('sessionWrite'), value: String(counts.write), tone: TOOL_COLORS.memory_write }),
+              h(MiniKpi, { label: t('sessionForget'), value: String(counts.forget), tone: TOOL_COLORS.memory_forget }),
             ),
             h('div', { className: 'dm-hero-actions' }, h('button', { className: 'dm-btn', type: 'button', onClick: () => load() }, t('refresh'))),
           ),
@@ -1764,7 +1712,6 @@ window.__ModuleLoader__.load({
                   'div',
                   { className: 'dm-pills' },
                   h('span', { className: 'dm-pill' }, `${turns.length} ${t('turns')}`),
-                  h('span', { className: 'dm-pill' }, `${counts.total} ${t('sessionCalls')}`),
                 ),
               ),
               calls.length === 0
@@ -1840,7 +1787,6 @@ window.__ModuleLoader__.load({
                 'div',
                 { className: 'dm-card' },
                 h('div', { className: 'dm-card-title' }, t('toolMix')),
-                h('div', { className: 'dm-card-sub' }, t('callsHint')),
                 h(ToolMix, { counts, t }),
               ),
               h(
