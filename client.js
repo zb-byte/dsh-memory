@@ -305,7 +305,7 @@ window.__ModuleLoader__.load({
       .dm-hit-file { font-size: 10px; color: var(--dsw-alias-brand-primary); word-break: break-all; }
       .dm-hit-text { margin-top: 2px; font-size: 11px; }
       .dm-timeline { display: flex; flex-direction: column; }
-      .dm-call { display: grid; grid-template-columns: 58px 88px minmax(0, 1fr); gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; }
+      .dm-call { display: grid; grid-template-columns: 58px 88px minmax(0, 1fr) auto; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; }
       .dm-call:last-child { border-bottom: 0; }
       .dm-call-time { color: var(--dsw-alias-label-secondary); font-size: 10px; font-variant-numeric: tabular-nums; }
       .dm-call-main { min-width: 0; }
