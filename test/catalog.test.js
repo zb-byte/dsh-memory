@@ -21,16 +21,22 @@ function scopeWithFixtures() {
     'utf8',
   )
   writeFileSync(join(dir, 'projects', 'alpha', 'MEMORY.md'), '# 索引\n', 'utf8')
+  writeFileSync(
+    join(dir, 'memories', 'legacy.md'),
+    '---\nname: legacy\ndescription: 旧格式\nmetadata:\n  type: feedback\n---\n旧条目。\n',
+    'utf8',
+  )
   return { id: 'test', dir }
 }
 
 test('列条目、项目计数和目录', () => {
   const scope = scopeWithFixtures()
   const entries = listEntries(scope)
-  assert.equal(entries.length, 1)
-  assert.equal(entries[0].name, 'pref')
-  assert.equal(entries[0].description, '简短回答')
-  assert.equal(entries[0].file, 'memories/pref.md')
+  assert.equal(entries.length, 2)
+  const pref = entries.find((entry) => entry.name === 'pref')
+  assert.equal(pref.description, '简短回答')
+  assert.equal(pref.file, 'memories/pref.md')
+  assert.equal(entries.find((entry) => entry.name === 'legacy').type, 'feedback')
 
   const projects = listProjects(scope)
   assert.deepEqual(projects.map(({ key, count }) => ({ key, count })), [
@@ -39,7 +45,7 @@ test('列条目、项目计数和目录', () => {
   ])
 
   const tree = catalog([scope])
-  assert.equal(tree[0].entries.length, 1)
+  assert.equal(tree[0].entries.length, 2)
   assert.equal(tree[0].projects[0].key, 'alpha')
 
   const alpha = listEntries(scope, 'alpha')

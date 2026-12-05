@@ -25,7 +25,7 @@ function entryOf(scope, file, project) {
     description: data.description ?? summarize(body),
     file: relative(scope.dir, file).split('\\').join('/'),
     project: project ?? null,
-    type: data.type ?? 'reference',
+    type: data.type ?? data.metadata?.type ?? 'reference',
     created: typeof data.created === 'string' ? data.created : '',
     updated: stat.mtimeMs,
     bytes: stat.size,

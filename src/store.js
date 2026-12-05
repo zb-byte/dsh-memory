@@ -199,11 +199,6 @@ export function writeMemory(scope, project, input, options = {}) {
     throw new Error(`拒绝写入：内容里疑似有密钥或敏感信息。${describeHits(hits)}。请只写环境变量名，或在该行加 memory-allow 明确豁免。`)
   }
 
-  const type = input.type ?? 'reference'
-  if (!['user', 'feedback', 'project', 'reference'].includes(type)) {
-    throw new Error('type must be one of user, feedback, project, reference')
-  }
-
   const named = typeof input.name === 'string' && input.name.trim() !== ''
   const base = named ? slugify(input.name) : `m-${dateStamp()}-${randomSuffix()}`
   if (base === '') throw new Error('name contains no usable characters')
@@ -211,6 +206,10 @@ export function writeMemory(scope, project, input, options = {}) {
   const slug = updating ? base : uniqueSlug(scope, project, base)
   const file = targetFile(scope, project, slug)
   const previous = updating ? parseFrontmatter(readText(file)).data : {}
+  const type = input.type ?? previous.type ?? previous.metadata?.type ?? 'reference'
+  if (!['user', 'feedback', 'project', 'reference'].includes(type)) {
+    throw new Error('type must be one of user, feedback, project, reference')
+  }
 
   const description = (String(input.description ?? previous.description ?? summarize(content) ?? '')
     .replace(/\s+/g, ' ')
@@ -224,6 +223,7 @@ export function writeMemory(scope, project, input, options = {}) {
     source: 'dsh',
     confidence: input.confidence ?? previous.confidence ?? 'observed',
     valid_until: input.validUntil ?? previous.valid_until,
+    metadata: previous.metadata,
   }
 
   ensureDir(dirname(file))

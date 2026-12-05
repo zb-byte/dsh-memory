@@ -32,11 +32,31 @@ export function parseFrontmatter(text) {
   const header = text.slice(4, end)
   const body = text.slice(text.indexOf('\n', end + 1) + 1)
   const data = {}
+  let section = null
   for (const line of header.split('\n')) {
-    if (line === '' || line.startsWith(' ') || line.startsWith('\t') || line.startsWith('#')) continue
+    if (line === '' || line.startsWith('#')) continue
+    if (line.startsWith(' ') || line.startsWith('\t')) {
+      // 只认一层嵌套：ZCode 写的 metadata: 下面有 type / node_type 等。
+      if (section === null) continue
+      const nested = KEY.exec(line.trim())
+      if (nested !== null && data[section] !== null && typeof data[section] === 'object') {
+        data[section][nested[1]] = unquote(nested[2] ?? '')
+      }
+      continue
+    }
     const match = KEY.exec(line)
-    if (match === null) continue
-    data[match[1]] = unquote(match[2] ?? '')
+    if (match === null) {
+      section = null
+      continue
+    }
+    const value = match[2] ?? ''
+    if (value.trim() === '') {
+      section = match[1]
+      data[section] = {}
+    } else {
+      section = null
+      data[match[1]] = unquote(value)
+    }
   }
   return { data, body }
 }
@@ -49,6 +69,13 @@ export function stringifyFrontmatter(data, body) {
     const value = data[key]
     if (value === undefined || value === null || value === '') continue
     lines.push(`${key}: ${quote(String(value))}`)
+  }
+  if (data.metadata !== null && typeof data.metadata === 'object') {
+    const nested = Object.entries(data.metadata).filter(([, value]) => value !== undefined && value !== null && String(value) !== '')
+    if (nested.length > 0) {
+      lines.push('metadata:')
+      for (const [key, value] of nested) lines.push(`  ${key}: ${quote(String(value))}`)
+    }
   }
   const text = body.replace(/^\n+/, '').replace(/\s+$/, '')
   return `---\n${lines.join('\n')}\n---\n${text}\n`
