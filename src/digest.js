@@ -2,8 +2,11 @@
  * 常驻系统提示：画像 + 当前范围索引，按字符预算硬截断。
  * 预算只在配置里改（budgetChars），不再靠「大致 2-3K token」的约定。
  */
-import { readText, readIndex } from './store.js'
-import { join } from 'node:path'
+import { indexBody, readText } from './store.js'
+import { projectIndexScope } from './runtime.js'
+
+const PROFILE_CAP = 1800
+const PROJECT_CAP = 2000
 
 const HEADER = [
   '## Memory',
@@ -18,13 +21,6 @@ function clip(text, max, label) {
   return `${trimmed.slice(0, Math.max(0, max - 24))}\n…（${label}已截断）`
 }
 
-function indexBody(scope) {
-  return readIndex(scope)
-    .split('\n')
-    .filter((line) => line.trim() !== '' && line.trim() !== '# 索引')
-    .join('\n')
-}
-
 /**
  * @param {{config: object, cwd?: string, resolved: {active: object[], primary?: object, project?: string}}} input
  * @returns {string} 空串表示这次不注入（没有可用范围）
@@ -37,11 +33,16 @@ export function buildDigest({ config, cwd, resolved }) {
   if (resolved.primary !== undefined) parts.push(`Primary scope: ${resolved.primary.id}`)
 
   const profile = readText(config.profile)
-  if (profile.trim() !== '') parts.push(`### Profile\n${clip(profile, Math.min(1800, Math.floor(budget * 0.3)), '画像')}`)
+  if (profile.trim() !== '') {
+    parts.push(`### Profile\n${clip(profile, Math.min(PROFILE_CAP, Math.floor(budget * 0.3)), '画像')}`)
+  }
 
-  if (resolved.primary !== undefined && resolved.project !== undefined) {
-    const body = indexBody({ dir: join(resolved.primary.dir, 'projects', resolved.project) })
-    if (body !== '') parts.push(`### Project index: ${resolved.project}\n${clip(body, Math.min(2000, Math.floor(budget * 0.3)), '项目索引')}`)
+  const projectScope = projectIndexScope(resolved)
+  if (projectScope !== undefined) {
+    const body = indexBody(projectScope)
+    if (body !== '') {
+      parts.push(`### Project index: ${projectScope.id}\n${clip(body, Math.min(PROJECT_CAP, Math.floor(budget * 0.3)), '项目索引')}`)
+    }
   }
 
   const rest = Math.max(0, budget - parts.join('\n\n').length)

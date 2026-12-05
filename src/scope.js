@@ -5,13 +5,7 @@
  * 1. 路径按最长前缀匹配；匹配不到的 scope 一律不激活（fail-closed），不再有「拿不准就算个人」。
  * 2. 一个目录同时命中多个 scope 时，前缀更长的赢；都没命中就只剩 always 的 scope。
  */
-import { basename, isAbsolute, relative, sep } from 'node:path'
-
-const CASELESS = process.platform === 'darwin' || process.platform === 'win32'
-
-function samePath(a, b) {
-  return CASELESS ? a.toLowerCase() === b.toLowerCase() : a === b
-}
+import { basename, isAbsolute, relative } from 'node:path'
 
 /** child 在 parent 之下时返回 parent 的字符长度，否则 -1。child 等于 parent 也算命中。 */
 export function prefixLength(child, parent) {
@@ -69,16 +63,3 @@ export function resolveScopes(config, cwd) {
     project: pathScope === undefined ? undefined : projectKeyFor(cwd, config.projects),
   }
 }
-
-/** 按 id 找 scope；找不到返回 undefined。 */
-export function scopeById(config, id) {
-  return config.scopes.find((scope) => scope.id === id)
-}
-
-/** 判断 cwd 是否落在某个 scope 的路径里（用于「这个 scope 能不能写」的提示）。 */
-export function scopeMatches(scope, cwd) {
-  if (scope.always) return true
-  return scope.paths.some((path) => prefixLength(cwd, path) >= 0)
-}
-
-export { samePath }

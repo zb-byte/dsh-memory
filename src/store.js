@@ -10,9 +10,8 @@
  * 索引只做增量维护：写一条补一行，删一条去掉一行，不重写整份索引，
  * 避免抹掉已有的描述、顺序和手改内容。
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative } from 'node:path'
-import { execFileSync } from 'node:child_process'
 import { parseFrontmatter, stringifyFrontmatter, summarize } from './frontmatter.js'
 import { describeHits, scanText } from './secrets.js'
 
@@ -57,6 +56,12 @@ export function layout(scope) {
 
 function relPath(scope, file) {
   return relative(scope.dir, file).split('\\').join('/')
+}
+
+/** 一个 scope 里要搜的两个目录：通用条目 + 当前项目。 */
+function entryDirs(scope, project) {
+  const paths = layout(scope)
+  return project === undefined ? [paths.memories] : [paths.memories, join(paths.projects, project)]
 }
 
 /** 写一条记忆的目标文件路径。 */
@@ -107,7 +112,8 @@ function upsertGeneralLine(scope, line, marker) {
 function upsertProjectLine(scope, project, line, marker) {
   const file = join(layout(scope).projects, project, INDEX)
   ensureDir(dirname(file))
-  const lines = (readText(file) === '' ? '# 索引\n' : readText(file)).split('\n')
+  const text = readText(file)
+  const lines = (text === '' ? '# 索引\n' : text).split('\n')
   while (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop()
   const hit = lines.findIndex((item) => item.includes(marker))
   if (hit >= 0) lines[hit] = line
@@ -206,10 +212,10 @@ export function writeMemory(scope, project, input, options = {}) {
   const file = targetFile(scope, project, slug)
   const previous = updating ? parseFrontmatter(readText(file)).data : {}
 
-  const description = String(input.description ?? previous.description ?? summarize(content) ?? '')
+  const description = (String(input.description ?? previous.description ?? summarize(content) ?? '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 160) || slug
+    .slice(0, 160)) || slug
   const data = {
     name: slug,
     description,
@@ -252,10 +258,7 @@ export function searchMemory(scopes, project, pattern, limit = 20) {
   }
   const results = []
   for (const scope of scopes) {
-    const paths = layout(scope)
-    const dirs = [paths.memories]
-    if (project !== undefined) dirs.push(join(paths.projects, project))
-    for (const dir of dirs) {
+    for (const dir of entryDirs(scope, project)) {
       for (const name of listMarkdown(dir)) {
         const file = join(dir, name)
         const lines = readText(file).split('\n')
@@ -276,10 +279,7 @@ export function findMatches(scopes, project, keyword) {
   const needle = String(keyword).toLowerCase()
   const found = []
   for (const scope of scopes) {
-    const paths = layout(scope)
-    const dirs = [paths.memories]
-    if (project !== undefined) dirs.push(join(paths.projects, project))
-    for (const dir of dirs) {
+    for (const dir of entryDirs(scope, project)) {
       for (const name of listMarkdown(dir)) {
         const file = join(dir, name)
         const lines = readText(file).split('\n')
@@ -320,51 +320,12 @@ export function readIndex(scope) {
   return readText(layout(scope).index)
 }
 
-/** 索引的修改时间，供系统提示缓存使用。 */
-export function indexMtime(scope) {
-  try {
-    return statSync(layout(scope).index).mtimeMs
-  } catch {
-    return 0
-  }
-}
-
-/* ------------------------------------------------------------------ git */
-
-function gitRoot(dir) {
-  let current = dir
-  for (let i = 0; i < 30; i += 1) {
-    if (existsSync(join(current, '.git'))) return current
-    const parent = dirname(current)
-    if (parent === current) return undefined
-    current = parent
-  }
-  return undefined
-}
-
-/** 只提交本次动到的文件（记忆 + 索引），不推送。返回是否真的产生了提交。 */
-export function commitFiles(files, message, enabled) {
-  if (!enabled || files.length === 0) return false
-  const root = gitRoot(dirname(files[0]))
-  if (root === undefined) return false
-  const inside = files.filter((file) => {
-    const rel = relative(root, file)
-    return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel)
-  })
-  if (inside.length === 0) return false
-  try {
-    execFileSync('git', ['add', '--', ...inside], { cwd: root, stdio: 'ignore' })
-    execFileSync('git', ['diff', '--cached', '--quiet'], { cwd: root, stdio: 'ignore' })
-    return false // 没有差异
-  } catch (error) {
-    if (error.status !== 1) return false
-  }
-  try {
-    execFileSync('git', ['commit', '-q', '-m', message], { cwd: root, stdio: 'ignore' })
-    return true
-  } catch {
-    return false
-  }
+/** 去掉标题和空行的索引正文；系统提示和工具都复用这一份。 */
+export function indexBody(scope) {
+  return readIndex(scope)
+    .split('\n')
+    .filter((line) => line.trim() !== '' && line.trim() !== '# 索引')
+    .join('\n')
 }
 
 /* ------------------------------------------------------------------ 小工具 */

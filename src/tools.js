@@ -2,20 +2,14 @@
  * 四个模型可见的工具：看范围、搜、写、忘。
  * 名字统一用 memory_ 前缀，避免和宿主或其他插件的工具撞名。
  */
-import { join } from 'node:path'
-import { bound, scopeOf } from './runtime.js'
-import { commitFiles, deleteFiles, findMatches, readIndex, searchMemory, writeMemory } from './store.js'
+import { basename } from 'node:path'
+import { bound, projectIndexScope, scopeOf } from './runtime.js'
+import { commitFiles } from './git.js'
+import { deleteFiles, findMatches, indexBody, searchMemory, writeMemory } from './store.js'
 
 const TEXT_OUTPUT = {
   schema: { type: 'string' },
   render: (_args, value) => [{ type: 'text', text: String(value) }],
-}
-
-function indexBody(scope) {
-  return readIndex(scope)
-    .split('\n')
-    .filter((line) => line.trim() !== '' && line.trim() !== '# 索引')
-    .join('\n')
 }
 
 function describeScope(resolved) {
@@ -36,9 +30,10 @@ function executeContext(_args, exec, ctx, config) {
     const body = indexBody(scope)
     if (body !== '') chunks.push(`## Index: ${scope.id}\n${body}`)
   }
-  if (resolved.primary !== undefined && resolved.project !== undefined) {
-    const body = indexBody({ dir: join(resolved.primary.dir, 'projects', resolved.project) })
-    if (body !== '') chunks.push(`## Project index: ${resolved.project}\n${body}`)
+  const projectScope = projectIndexScope(resolved)
+  if (projectScope !== undefined) {
+    const body = indexBody(projectScope)
+    if (body !== '') chunks.push(`## Project index: ${projectScope.id}\n${body}`)
   }
   return bound(chunks.join('\n\n'), 6000)
 }
@@ -71,7 +66,7 @@ function executeWrite(args, exec, ctx, config) {
   const project = args.common === true ? undefined : (args.project ?? resolved.project)
   const { file, updating, touched } = writeMemory(resolved.primary, project, args, { denyPatterns: config.denyPatterns })
   const where = `${resolved.primary.id}/${project ?? 'common'}`
-  const committed = commitFiles(touched, `mem(${where}): ${file.split('/').pop()} [tool: dsh]`, config.autoCommit)
+  const committed = commitFiles(touched, `mem(${where}): ${basename(file)} [tool: dsh]`, config.autoCommit)
   return `${updating ? 'Updated' : 'Saved'} ${file} (${where})${committed ? ' and committed' : ''}.`
 }
 
