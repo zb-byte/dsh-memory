@@ -76,6 +76,13 @@ window.__ModuleLoader__.load({
       avgChars: 'avg chars',
       truncatedCalls: 'truncated',
       usage: 'used',
+      overview: 'Overview',
+      topHits: 'Top hits',
+      viewAll: 'View all',
+      index: 'Index',
+      jsonView: 'JSON',
+      formView: 'Fields',
+      query: 'Query',
       sessionCalls: 'Memory calls',
       sessionSearch: 'Searches',
       sessionWrite: 'Writes',
@@ -168,6 +175,13 @@ window.__ModuleLoader__.load({
       avgChars: '平均字符',
       truncatedCalls: '截断',
       usage: '已用',
+      overview: '概览',
+      topHits: '命中预览',
+      viewAll: '查看全部',
+      index: '索引',
+      jsonView: 'JSON',
+      formView: '字段',
+      query: '查询',
       sessionCalls: '记忆调用',
       sessionSearch: '搜索',
       sessionWrite: '写入',
@@ -445,8 +459,50 @@ window.__ModuleLoader__.load({
       .dm-write { display: block; width: 100%; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); background: transparent; color: inherit; text-align: left; cursor: pointer; }
       .dm-write:hover { background: var(--dsw-alias-bg-layer-2); }
       .dm-write:last-child { border-bottom: 0; }
-      .dm-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.35); display: flex; justify-content: flex-end; }
-      .dm-drawer { width: min(760px, 94vw); height: 100%; background: var(--dsw-alias-bg-layer-1); border-left: 1px solid var(--dsw-alias-border-l2); display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(0,0,0,0.25); }
+      .dm-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.35); display: flex; justify-content: flex-end; animation: dm-fade-in 0.18s ease; backdrop-filter: blur(2px); }
+      @keyframes dm-fade-in { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes dm-drawer-in { from { transform: translateX(28px); opacity: 0.5; } to { transform: translateX(0); opacity: 1; } }
+      .dm-drawer-detail { width: min(980px, 96vw); }
+      .dm-detail-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--dsw-alias-border-l1); background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 10%, transparent), transparent); }
+      .dm-detail-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--tone); border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); background: color-mix(in srgb, var(--tone) 14%, transparent); flex: none; }
+      .dm-detail-titlebox { min-width: 0; }
+      .dm-detail-title { font-size: 13px; font-weight: 650; }
+      .dm-detail-sub { margin-top: 2px; font-size: 10px; color: var(--dsw-alias-label-secondary); }
+      .dm-status { margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 9px; color: var(--dsw-alias-state-success-primary); border: 1px solid color-mix(in srgb, var(--dsw-alias-state-success-primary) 40%, transparent); }
+      .dm-status-err { color: var(--dsw-alias-state-error-primary); border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 45%, transparent); }
+      .dm-detail-tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); position: sticky; top: 0; z-index: 1; background: var(--dsw-alias-bg-layer-1); }
+      .dm-tab { padding: 9px 10px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 11px; cursor: pointer; }
+      .dm-tab:hover { color: var(--dsw-alias-label-primary); }
+      .dm-tab[data-active="true"] { color: var(--dsw-alias-label-primary); border-bottom-color: var(--tone); }
+      .dm-tab-body { display: flex; flex-direction: column; gap: 12px; }
+      .dm-pipeline { display: flex; align-items: stretch; gap: 4px; flex-wrap: wrap; }
+      .dm-pipe-node { flex: 1; min-width: 118px; padding: 10px 12px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 10px; background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 9%, transparent), transparent 65%), var(--dsw-alias-bg-base); }
+      .dm-pipe-label { display: block; font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dsw-alias-label-secondary); }
+      .dm-pipe-value { display: block; margin-top: 3px; font-size: 12px; font-weight: 650; word-break: break-word; }
+      .dm-pipe-sub { display: block; margin-top: 2px; font-size: 9px; color: var(--dsw-alias-label-secondary); }
+      .dm-pipe-arrow { align-self: center; color: var(--dsw-alias-label-secondary); font-size: 12px; }
+      .dm-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      .dm-metric { padding: 9px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 9px; background: var(--dsw-alias-bg-base); display: flex; flex-direction: column; gap: 2px; }
+      .dm-metric b { font-size: 17px; font-weight: 650; }
+      .dm-metric span { font-size: 9px; color: var(--dsw-alias-label-secondary); }
+      .dm-section-head { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; color: var(--dsw-alias-label-secondary); }
+      .dm-link { border: 0; background: transparent; color: var(--dsw-alias-brand-primary); font-size: 10px; cursor: pointer; padding: 0 2px; }
+      .dm-link:hover { text-decoration: underline; }
+      .dm-hit-card { padding: 8px 10px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-base); }
+      .dm-hit-group { border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; overflow: hidden; margin-bottom: 6px; }
+      .dm-hit-group-head { display: flex; align-items: center; gap: 6px; padding: 7px 10px; background: var(--dsw-alias-bg-layer-2); font-size: 10px; color: var(--dsw-alias-brand-primary); }
+      .dm-hit-group-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dm-hit-line { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-top: 1px solid var(--dsw-alias-border-l1); }
+      .dm-hit-ln { text-align: right; font-size: 10px; color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; }
+      .dm-hit-text { font-size: 11px; word-break: break-word; }
+      .dm-hl { background: color-mix(in srgb, var(--dsw-alias-state-warn-primary) 30%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+      .dm-kv { display: flex; flex-direction: column; gap: 4px; }
+      .dm-kv-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px; padding: 6px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 7px; font-size: 11px; }
+      .dm-kv-key { color: var(--dsw-alias-label-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+      .dm-kv-value { word-break: break-word; white-space: pre-wrap; }
+      .dm-json-tight { max-height: 220px; }
+      @media (max-width: 680px) { .dm-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dm-kv-row { grid-template-columns: 100px minmax(0, 1fr); } }
+      .dm-drawer { animation: dm-drawer-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); width: min(760px, 94vw); height: 100%; background: var(--dsw-alias-bg-layer-1); border-left: 1px solid var(--dsw-alias-border-l2); display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(0,0,0,0.25); }
       .dm-drawer-head { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
       .dm-drawer-title { font-size: 13px; font-weight: 600; }
       .dm-drawer-path { margin-top: 3px; font-size: 10px; color: var(--dsw-alias-label-secondary); word-break: break-all; }
@@ -1106,250 +1162,324 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function escapeRegExp(text) {
+      return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    }
+
+    function highlight(text, query) {
+      const terms = String(query ?? '')
+        .split('|')
+        .map((term) => term.trim())
+        .filter((term) => term !== '')
+      if (terms.length === 0) return text
+      let regex
+      try {
+        regex = new RegExp(`(${terms.map(escapeRegExp).join('|')})`, 'gi')
+      } catch {
+        return text
+      }
+      return String(text)
+        .split(regex)
+        .map((part, index) => {
+          const lower = part.toLowerCase()
+          const hit = terms.some((term) => lower === term.toLowerCase())
+          return hit ? h('mark', { key: index, className: 'dm-hl' }, part) : part
+        })
+    }
+
+    function pretty(value) {
+      if (value === null || value === undefined) return '—'
+      if (typeof value === 'string') return value
+      return JSON.stringify(value, null, 2)
+    }
+
+    function Pipeline({ nodes }) {
+      return h(
+        'div',
+        { className: 'dm-pipeline' },
+        nodes.map((node, index) =>
+          h(
+            React.Fragment,
+            { key: node.label },
+            index === 0 ? null : h('span', { className: 'dm-pipe-arrow' }, '→'),
+            h(
+              'div',
+              { className: 'dm-pipe-node', style: { '--tone': node.tone ?? 'var(--dsw-alias-brand-primary)' } },
+              h('span', { className: 'dm-pipe-label' }, node.label),
+              h('span', { className: 'dm-pipe-value' }, node.value),
+              node.sub === undefined ? null : h('span', { className: 'dm-pipe-sub' }, node.sub),
+            ),
+          ),
+        ),
+      )
+    }
+
+    function Metric({ label, value, tone }) {
+      return h(
+        'div',
+        { className: 'dm-metric' },
+        h('b', { style: tone === undefined ? undefined : { color: tone } }, value),
+        h('span', null, label),
+      )
+    }
+
     function CallDrawer({ call, t, onClose }) {
       const meta = call.meta ?? {}
       const raw = call.result?.text ?? ''
+      const tone = TOOL_COLORS[call.name]
       const status = call.result === null ? t('sessionPending') : call.result.isError ? t('statusError') : t('statusOk')
-      const rows = []
-      rows.push(
-        h(
-          'section',
-          { key: 'params', className: 'dm-detail-section' },
-          h('div', { className: 'dm-detail-title' }, t('params')),
-          h('pre', { className: 'dm-json' }, JSON.stringify(call.args, null, 2)),
-        ),
-      )
+      const tabs = [{ id: 'overview', label: t('overview') }, { id: 'params', label: t('params') }]
+      if (call.name === 'memory_search') tabs.push({ id: 'recall', label: t('recall') })
+      tabs.push({ id: 'raw', label: t('raw') })
+      const [tab, setTab] = useState('overview')
+      const [copied, setCopied] = useState('')
+      const [showJson, setShowJson] = useState(false)
 
+      useEffect(() => {
+        setTab('overview')
+        setCopied('')
+        setShowJson(false)
+      }, [call.id])
+
+      useEffect(() => {
+        const onKey = (event) => {
+          if (event.key === 'Escape') onClose()
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [onClose])
+
+      const copy = (key, value) => {
+        if (navigator.clipboard?.writeText === undefined) return
+        navigator.clipboard.writeText(value).then(() => {
+          setCopied(key)
+          setTimeout(() => setCopied(''), 1500)
+        }).catch(() => {})
+      }
+
+      const json = JSON.stringify(call.args, null, 2)
+      const query = String(call.args.query ?? '')
+      const hits = meta.hits ?? []
+      const groups = new Map()
+      for (const hit of hits) {
+        const key = `${hit.scope}:${hit.file}`
+        const group = groups.get(key) ?? { scope: hit.scope, file: hit.file, hits: [] }
+        group.hits.push(hit)
+        groups.set(key, group)
+      }
+
+      let overview
       if (call.name === 'memory_search') {
-        rows.push(
+        overview = h(
+          React.Fragment,
+          null,
+          h(Pipeline, {
+            nodes: [
+              { label: t('query'), value: query === '' ? '—' : query, sub: `limit ${call.args.limit ?? '—'}` },
+              {
+                label: t('searchedScopes'),
+                value: (meta.searchedScopes ?? meta.scopes ?? []).join(' + ') || '—',
+                sub: `${meta.files ?? 0} ${t('files')}`,
+              },
+              { label: t('recall'), value: `${hits.length} ${t('hits')}`, sub: `${meta.files ?? 0} ${t('files')}`, tone: TOOL_COLORS.memory_search },
+              {
+                label: t('truncation'),
+                value: meta.cap === undefined ? `${meta.chars ?? 0} ${t('chars')}` : `${meta.chars ?? 0} / ${meta.cap} ${t('chars')}`,
+                sub: meta.truncated === true ? t('truncatedBadge') : t('complete'),
+                tone: meta.truncated === true ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-state-success-primary)',
+              },
+            ],
+          }),
           h(
-            'section',
-            { key: 'recall', className: 'dm-detail-section' },
-            h('div', { className: 'dm-detail-title' }, t('recall')),
-            h(
-              'div',
-              { className: 'dm-pills' },
-              (meta.searchedScopes ?? meta.scopes ?? []).map((scope) => h('span', { key: scope, className: 'dm-pill' }, scope)),
-              h('span', { className: 'dm-pill' }, `${t('hits')} ${meta.hits?.length ?? 0}`),
-              h('span', { className: 'dm-pill' }, `${t('files')} ${meta.files ?? 0}`),
-              h('span', { className: 'dm-pill' }, `${t('chars')} ${meta.chars ?? 0}`),
-              meta.truncated ? h('span', { className: 'dm-pill dm-pill-warn' }, t('truncatedBadge')) : null,
-            ),
-            meta.noMatch === true
-              ? h('div', { className: 'dm-empty' }, t('noMatch'))
-              : (meta.hits ?? []).map((hit) =>
-                  h(
-                    'div',
-                    { key: `${hit.scope}:${hit.file}:${hit.line}`, className: 'dm-hit' },
-                    h('div', { className: 'dm-hit-file' }, `[${hit.scope}] ${hit.file}:${hit.line}`),
-                    h('div', { className: 'dm-hit-text' }, hit.text),
-                  ),
-                ),
+            'div',
+            { className: 'dm-metrics' },
+            h(Metric, { label: t('hits'), value: String(hits.length), tone: TOOL_COLORS.memory_search }),
+            h(Metric, { label: t('files'), value: String(meta.files ?? 0) }),
+            h(Metric, { label: t('chars'), value: String(meta.chars ?? 0) }),
+            h(Metric, { label: t('truncatedCalls'), value: String(meta.truncated === true ? 1 : 0), tone: meta.truncated === true ? 'var(--dsw-alias-state-warn-primary)' : undefined }),
           ),
-        )
-      }
-
-      if (call.name === 'memory_context') {
-        rows.push(
           h(
-            'section',
-            { key: 'context', className: 'dm-detail-section' },
-            h('div', { className: 'dm-detail-title' }, t('scope')),
-            h(
-              'div',
-              { className: 'dm-pills' },
-              (meta.scopes ?? []).map((scope) => h('span', { key: scope, className: 'dm-pill' }, scope)),
-              meta.project === '' ? null : h('span', { className: 'dm-pill' }, `${t('project')} ${meta.project}`),
-              h('span', { className: 'dm-pill' }, `indexes ${meta.indexes ?? 0}`),
-            ),
+            'div',
+            { className: 'dm-section-head' },
+            h('span', null, t('topHits')),
+            hits.length <= 3
+              ? null
+              : h('button', { type: 'button', className: 'dm-link', onClick: () => setTab('recall') }, `${t('viewAll')} (${hits.length})`),
           ),
-        )
-      }
-
-      if (call.name === 'memory_write') {
-        rows.push(
-          h(
-            'section',
-            { key: 'write', className: 'dm-detail-section' },
-            h('div', { className: 'dm-detail-title' }, t('written')),
-            h(
-              'div',
-              { className: 'dm-pills' },
-              h('span', { className: 'dm-pill' }, `${meta.contentChars ?? 0} ${t('chars')}`),
-              h('span', { className: 'dm-pill' }, `${t('type')} ${meta.type ?? call.args.type ?? 'reference'}`),
-            ),
-            h('pre', { className: 'dm-json' }, meta.contentPreview ?? ''),
-          ),
-        )
-      }
-
-      if (call.name === 'memory_forget') {
-        rows.push(
-          h(
-            'section',
-            { key: 'forget', className: 'dm-detail-section' },
-            h('div', { className: 'dm-detail-title' }, t('deleted')),
-            h('div', { className: 'dm-pills' }, h('span', { className: 'dm-pill' }, `${meta.found ?? 0} found`)),
-            h('pre', { className: 'dm-json' }, (meta.deleted ?? []).join('\n')),
-          ),
-        )
-      }
-
-      rows.push(
-        h(
-          'section',
-          { key: 'trunc', className: 'dm-detail-section' },
-          h('div', { className: 'dm-detail-title' }, t('truncation')),
-          meta.cap === undefined
-            ? h('div', { className: 'dm-muted' }, `${raw.length} ${t('chars')}`)
-            : h(
-                React.Fragment,
-                null,
-                h(MetaBar, { value: raw.length, cap: meta.cap, tone: meta.truncated ? 'warn' : 'ok' }),
+          hits.length === 0
+            ? h('div', { className: 'dm-empty' }, t('noMatch'))
+            : hits.slice(0, 3).map((hit, index) =>
                 h(
                   'div',
-                  { className: 'dm-scope-meta' },
-                  `${raw.length} / ${meta.cap} ${t('chars')} · ${meta.truncated ? t('truncatedBadge') : t('complete')}`,
+                  { key: `${hit.file}:${hit.line}:${index}`, className: 'dm-hit-card' },
+                  h('div', { className: 'dm-hit-file' }, `[${hit.scope}] ${hit.file}:${hit.line}`),
+                  h('div', { className: 'dm-hit-text' }, highlight(hit.text, query)),
                 ),
               ),
-        ),
-      )
+        )
+      } else if (call.name === 'memory_context') {
+        overview = h(
+          React.Fragment,
+          null,
+          h(Pipeline, {
+            nodes: [
+              { label: t('searchedScopes'), value: (meta.scopes ?? []).join(' + ') || '—' },
+              { label: t('project'), value: meta.project === '' ? '—' : String(meta.project ?? '—') },
+              { label: t('index'), value: String(meta.indexes ?? 0), sub: 'sections' },
+              { label: t('truncation'), value: `${meta.chars ?? 0} / ${meta.cap ?? 0}`, sub: meta.truncated === true ? t('truncatedBadge') : t('complete') },
+            ],
+          }),
+        )
+      } else if (call.name === 'memory_write') {
+        overview = h(
+          React.Fragment,
+          null,
+          h(Pipeline, {
+            nodes: [
+              { label: t('name'), value: String(call.args.name ?? '—'), sub: String(call.args.type ?? 'reference') },
+              { label: t('location'), value: String(call.args.project ?? call.args.common === true ? 'common' : '—') },
+              { label: t('chars'), value: String(meta.contentChars ?? 0), sub: t('written') },
+            ],
+          }),
+          h('pre', { className: 'dm-json dm-json-tight' }, meta.contentPreview ?? ''),
+        )
+      } else {
+        overview = h(
+          React.Fragment,
+          null,
+          h(Pipeline, {
+            nodes: [
+              { label: t('query'), value: String(call.args.query ?? '—'), sub: call.args.confirm === true ? 'confirm' : 'list' },
+              { label: t('deleted'), value: String((meta.deleted ?? []).length), sub: `${meta.found ?? 0} found` },
+            ],
+          }),
+          h('pre', { className: 'dm-json dm-json-tight' }, (meta.deleted ?? []).join('\n')),
+        )
+      }
 
-      rows.push(
-        h(
-          'section',
-          { key: 'raw', className: 'dm-detail-section' },
-          h('div', { className: 'dm-detail-title' }, t('raw')),
-          h('pre', { className: 'dm-json dm-raw' }, raw),
-        ),
-      )
+      let body
+      if (tab === 'overview') {
+        body = h('div', { className: 'dm-tab-body' }, overview)
+      } else if (tab === 'params') {
+        const entries = Object.entries(call.args)
+        body = h(
+          'div',
+          { className: 'dm-tab-body' },
+          h(
+            'div',
+            { className: 'dm-section-head' },
+            h('span', null, t('params')),
+            h(
+              'button',
+              { type: 'button', className: 'dm-link', onClick: () => setShowJson((value) => !value) },
+              showJson ? t('formView') : t('jsonView'),
+            ),
+            h('button', { type: 'button', className: 'dm-link', onClick: () => copy('params', json) }, copied === 'params' ? t('copied') : t('copy')),
+          ),
+          showJson
+            ? h('pre', { className: 'dm-json' }, json)
+            : h(
+                'div',
+                { className: 'dm-kv' },
+                entries.map(([key, value]) =>
+                  h(
+                    'div',
+                    { key, className: 'dm-kv-row' },
+                    h('span', { className: 'dm-kv-key' }, key),
+                    key === 'contentPreview'
+                      ? h('pre', { className: 'dm-json dm-json-tight' }, String(value))
+                      : h('span', { className: 'dm-kv-value' }, pretty(value)),
+                  ),
+                ),
+              ),
+        )
+      } else if (tab === 'recall') {
+        body = h(
+          'div',
+          { className: 'dm-tab-body' },
+          h(
+            'div',
+            { className: 'dm-section-head' },
+            h('span', null, `${t('recall')} · ${hits.length} ${t('hits')}`),
+            h('button', { type: 'button', className: 'dm-link', onClick: () => copy('recall', hits.map((hit) => `[${hit.scope}] ${hit.file}:${hit.line} — ${hit.text}`).join('\n')) }, copied === 'recall' ? t('copied') : t('copy')),
+          ),
+          groups.size === 0
+            ? h('div', { className: 'dm-empty' }, t('noMatch'))
+            : [...groups.values()].map((group) =>
+                h(
+                  'div',
+                  { key: `${group.scope}:${group.file}`, className: 'dm-hit-group' },
+                  h(
+                    'div',
+                    { className: 'dm-hit-group-head' },
+                    h('span', { className: 'dm-pill' }, group.scope),
+                    h('span', { className: 'dm-hit-group-file' }, group.file),
+                    h('span', { className: 'dm-muted' }, `${group.hits.length}`),
+                  ),
+                  group.hits.map((hit) =>
+                    h(
+                      'div',
+                      { key: hit.line, className: 'dm-hit-line' },
+                      h('span', { className: 'dm-hit-ln' }, String(hit.line)),
+                      h('span', { className: 'dm-hit-text' }, highlight(hit.text, query)),
+                    ),
+                  ),
+                ),
+              ),
+        )
+      } else {
+        body = h(
+          'div',
+          { className: 'dm-tab-body' },
+          h(
+            'div',
+            { className: 'dm-section-head' },
+            h('span', null, `${t('raw')} · ${raw.length} ${t('chars')}`),
+            meta.truncated === true ? h('span', { className: 'dm-pill dm-pill-warn' }, t('truncatedBadge')) : null,
+            h('button', { type: 'button', className: 'dm-link', onClick: () => copy('raw', raw) }, copied === 'raw' ? t('copied') : t('copy')),
+          ),
+          h('pre', { className: 'dm-json dm-raw' }, raw === '' ? t('sessionPending') : raw),
+        )
+      }
 
       return h(
         'div',
         { className: 'dm-backdrop', onClick: onClose },
         h(
           'aside',
-          { className: 'dm-drawer dm-drawer-wide', onClick: (event) => event.stopPropagation() },
+          { className: 'dm-drawer dm-drawer-wide dm-drawer-detail', onClick: (event) => event.stopPropagation(), style: { '--tone': tone } },
           h(
             'div',
-            { className: 'dm-drawer-head' },
+            { className: 'dm-detail-head' },
+            h('span', { className: 'dm-detail-icon' }, h('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', strokeWidth: 1.8 }, h('circle', { cx: 11, cy: 11, r: 6 }), h('path', { d: 'M16 16l4 4' }))),
             h(
               'div',
-              null,
-              h('div', { className: 'dm-drawer-title' }, toolLabel(t, call.name)),
+              { className: 'dm-detail-titlebox' },
+              h('div', { className: 'dm-detail-title' }, toolLabel(t, call.name)),
+              h('div', { className: 'dm-detail-sub' }, `${clock(call.time)} · T${call.turn} / S${call.step}`),
+            ),
+            h('span', { className: call.result?.isError === true ? 'dm-status dm-status-err' : 'dm-status' }, status),
+            h('button', { type: 'button', className: 'dm-btn', onClick: onClose }, t('close')),
+          ),
+          h(
+            'div',
+            { className: 'dm-detail-tabs' },
+            tabs.map((item) =>
               h(
-                'div',
-                { className: 'dm-drawer-path' },
-                `${clock(call.time)} · T${call.turn} / S${call.step} · ${status}`,
+                'button',
+                {
+                  key: item.id,
+                  type: 'button',
+                  className: 'dm-tab',
+                  'data-active': String(tab === item.id),
+                  onClick: () => setTab(item.id),
+                },
+                item.label,
               ),
             ),
-            h('div', { className: 'dm-drawer-actions' }, h('button', { className: 'dm-btn', type: 'button', onClick: onClose }, t('close'))),
           ),
-          h('div', { className: 'dm-drawer-body' }, rows),
+          h('div', { className: 'dm-drawer-body' }, body),
         ),
-      )
-    }
-
-    function Ring({ value, cap, color, t }) {
-      const percent = Math.max(0, Math.min(100, cap === 0 ? 0 : Math.round((value / cap) * 100)))
-      const radius = 36
-      const circumference = 2 * Math.PI * radius
-      return h(
-        'div',
-        { className: 'dm-ring' },
-        h(
-          'svg',
-          { viewBox: '0 0 96 96', role: 'img' },
-          h('circle', { cx: 48, cy: 48, r: radius, fill: 'none', stroke: 'var(--dsw-alias-bg-layer-2)', strokeWidth: 8 }),
-          h('circle', {
-            cx: 48,
-            cy: 48,
-            r: radius,
-            fill: 'none',
-            stroke: color,
-            strokeWidth: 8,
-            strokeLinecap: 'round',
-            strokeDasharray: `${(percent / 100) * circumference} ${circumference}`,
-            transform: 'rotate(-90 48 48)',
-          }),
-          h('text', { className: 'dm-ring-value', x: 48, y: 50, textAnchor: 'middle' }, `${percent}%`),
-          h('text', { className: 'dm-ring-label', x: 48, y: 64, textAnchor: 'middle' }, t('usage')),
-        ),
-      )
-    }
-
-    function ToolMix({ counts, t }) {
-      const rows = [
-        ['memory_context', counts.context],
-        ['memory_search', counts.search],
-        ['memory_write', counts.write],
-        ['memory_forget', counts.forget],
-      ]
-      return h(
-        'div',
-        { className: 'dm-toolmix' },
-        h(
-          'div',
-          { className: 'dm-stack dm-stack-tall' },
-          rows.map(([name, value]) =>
-            value === 0
-              ? null
-              : h('span', {
-                  key: name,
-                  style: { width: `${(value / Math.max(1, counts.total)) * 100}%`, background: TOOL_COLORS[name] },
-                }),
-          ),
-        ),
-        h(
-          'div',
-          { className: 'dm-type-list' },
-          rows.map(([name, value]) =>
-            h(
-              'div',
-              { key: name, className: 'dm-type-row' },
-              h('i', { style: { background: TOOL_COLORS[name] } }),
-              h('span', null, toolLabel(t, name)),
-              h('b', null, String(value)),
-            ),
-          ),
-        ),
-      )
-    }
-
-    function CallCard({ call, t, onOpen }) {
-      const meta = call.meta ?? {}
-      const result = call.result === null ? t('sessionPending') : call.result.text.split('\n')[0]
-      return h(
-        'button',
-        {
-          type: 'button',
-          className: 'dm-call-card',
-          style: { '--tone': TOOL_COLORS[call.name] },
-          onClick: () => onOpen(call),
-        },
-        h('span', { className: 'dm-call-dot' }),
-        h(
-          'span',
-          { className: 'dm-call-body' },
-          h(
-            'span',
-            { className: 'dm-call-top' },
-            h('span', { className: 'dm-call-tool' }, toolLabel(t, call.name)),
-            h('span', { className: 'dm-call-summary' }, callSummary(call, t)),
-            h('span', { className: 'dm-call-time' }, clock(call.time)),
-          ),
-          h(
-            'span',
-            { className: 'dm-call-chips' },
-            h('span', { className: 'dm-pill' }, `T${call.turn} / S${call.step}`),
-            meta.hits === undefined ? null : h('span', { className: 'dm-pill' }, `${meta.hits.length} ${t('hits')}`),
-            meta.files === undefined ? null : h('span', { className: 'dm-pill' }, `${meta.files} ${t('files')}`),
-            meta.chars === undefined ? null : h('span', { className: 'dm-pill' }, `${meta.chars} ${t('chars')}`),
-            meta.truncated === true ? h('span', { className: 'dm-pill dm-pill-warn' }, t('truncatedBadge')) : null,
-          ),
-          h('span', { className: call.result?.isError === true ? 'dm-call-snippet dm-err' : 'dm-call-snippet' }, result),
-        ),
-        h('span', { className: 'dm-call-chevron' }, '›'),
       )
     }
 
