@@ -16,15 +16,19 @@ function markdownFiles(dir) {
     .sort((a, b) => a.localeCompare(b))
 }
 
-function entryOf(scope, file) {
+function entryOf(scope, file, project) {
+  const stat = statSync(file)
   const text = readText(file)
-  const { data } = parseFrontmatter(text)
+  const { data, body } = parseFrontmatter(text)
   return {
     name: data.name ?? file.slice(file.lastIndexOf('/') + 1, -3),
-    description: data.description ?? summarize(text),
+    description: data.description ?? summarize(body),
     file: relative(scope.dir, file).split('\\').join('/'),
+    project: project ?? null,
     type: data.type ?? 'reference',
-    updated: statSync(file).mtimeMs,
+    created: typeof data.created === 'string' ? data.created : '',
+    updated: stat.mtimeMs,
+    bytes: stat.size,
   }
 }
 
@@ -32,7 +36,7 @@ function entryOf(scope, file) {
 export function listEntries(scope, project) {
   const dir = project === undefined ? layout(scope).memories : join(layout(scope).projects, project)
   return markdownFiles(dir)
-    .map((name) => entryOf(scope, join(dir, name)))
+    .map((name) => entryOf(scope, join(dir, name), project))
     .sort((a, b) => b.updated - a.updated)
 }
 
@@ -41,9 +45,19 @@ export function listProjects(scope) {
   const base = layout(scope).projects
   if (!existsSync(base)) return []
   return readdirSync(base)
-    .filter((name) => statSync(join(base, name)).isDirectory())
+    .filter((name) => !name.startsWith('_') && !name.startsWith('.') && statSync(join(base, name)).isDirectory())
     .sort((a, b) => a.localeCompare(b))
-    .map((key) => ({ key, count: markdownFiles(join(base, key)).length }))
+    .map((key) => {
+      const files = markdownFiles(join(base, key))
+      let updated = 0
+      let bytes = 0
+      for (const name of files) {
+        const stat = statSync(join(base, key, name))
+        updated = Math.max(updated, stat.mtimeMs)
+        bytes += stat.size
+      }
+      return { key, count: files.length, updated, bytes }
+    })
 }
 
 /** 把配置里的所有 scope 展开成 UI 需要的目录结构。 */

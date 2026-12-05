@@ -33,7 +33,7 @@ test('列条目、项目计数和目录', () => {
   assert.equal(entries[0].file, 'memories/pref.md')
 
   const projects = listProjects(scope)
-  assert.deepEqual(projects, [
+  assert.deepEqual(projects.map(({ key, count }) => ({ key, count })), [
     { key: 'alpha', count: 1 },
     { key: 'beta', count: 0 },
   ])

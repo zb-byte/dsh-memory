@@ -5,6 +5,7 @@
  * 只接受三个动作：catalog（目录）、read（读一条）、search（全库搜）。
  */
 import { catalog, listEntries, readEntry, searchAll } from './catalog.js'
+import { overview } from './insights.js'
 
 export const ROUTE = '/api/dsh-memory/query'
 
@@ -24,6 +25,9 @@ function scopeOf(config, id) {
 /** 纯函数，测试和路由共用。 */
 export function dispatch(config, body) {
   const action = body?.action
+  if (action === 'overview') {
+    return overview(config.scopes, config.root)
+  }
   if (action === 'catalog') {
     return { root: config.root, scopes: catalog(config.scopes) }
   }

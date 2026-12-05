@@ -78,13 +78,17 @@ One memory is one file. Writing appends a line to the matching index; indexes ar
 
 ## View
 
-The plugin adds a **Memory** icon to the sidebar. It opens a main-column browser:
+The plugin adds a **Memory** icon to the sidebar. It opens a main-column dashboard:
 
-- Scopes on the left, shared entries and projects in the middle, the selected entry on the right.
-- The search box covers every scope (shared plus all projects) and shows file, line number, and the matching line.
-- Read-only: browse, search, open the raw text. Writes still go through `memory_write`.
+- **KPIs**: total entries, projects, added/updated in 7 days, space on disk.
+- **Activity**: an 8-week heatmap, 7-day bars, and a type donut (user / feedback / project / reference).
+- **Scopes**: one card per scope with entries, projects, size, type mix, and last update.
+- **Health**: missing index lines, missing descriptions, oversized entries, duplicate names.
+- **Entries**: filter by scope and type, click a row to read it in a drawer; the top search box searches content across every scope and shows file, line, and the matching line.
 
-The page reads `POST /api/dsh-memory/query`, a same-origin route registered on the Host with the same browser authentication. It accepts only `catalog`, `entries`, `read`, and `search`, and only reads `.md` files inside a scope.
+Read-only: no editing or deleting; writes still go through `memory_write`. Entries under `projects/_old` stay out of the dashboard.
+
+The page reads `POST /api/dsh-memory/query`, a same-origin Host route with the same browser authentication. It accepts `overview`, `catalog`, `entries`, `read`, and `search`, and only reads `.md` files inside a scope.
 
 ## Safety
 

@@ -19,7 +19,7 @@ function fakeReact() {
   return {
     createElement: (type, props, ...children) => ({ type, props, children }),
     Fragment: 'Fragment',
-    useState: () => [undefined, () => {}],
+    useState: (initial) => [initial, () => {}],
     useEffect: () => {},
     useMemo: (factory) => factory(),
     useCallback: (fn) => fn,
@@ -84,4 +84,9 @@ test('apply 注册 locale、main 页和侧边栏图标', () => {
   assert.equal(typeof icon.component, 'function')
   assert.equal(effects.length, 2)
   for (const cleanup of effects) assert.equal(typeof cleanup, 'function')
+
+  const element = main.component({ t: (key) => key })
+  assert.equal(typeof element.type, 'function')
+  const tree = element.type(element.props)
+  assert.equal(typeof tree, 'object')
 })
