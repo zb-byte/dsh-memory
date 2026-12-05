@@ -1,0 +1,6 @@
+# 把插件插进 Harness 的 Loader 树。默认配置见 src/config.js 的 DEFAULT_CONFIG；
+# 要指到自己的记忆库，在这一行的 config 里覆盖 root、scopes、profile。
+- insert:
+    - id: dsh-memory
+      name: '@zb-byte/dsh-memory'
+      config: {}

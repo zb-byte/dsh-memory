@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "记忆",
+    "description": "DeepSeek Harness 的本地 Markdown 记忆：按目录划分范围，画像和索引按字符预算注入提示，通过四个工具读写。",
+    "detail": "docs/DETAIL.md"
+  }
+}
