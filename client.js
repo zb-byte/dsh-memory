@@ -78,6 +78,19 @@ window.__ModuleLoader__.load({
       sessionEmpty: 'This session has not used memory yet.',
       sessionPending: 'pending',
       sessionInjection: 'Memory injected into this session',
+      distribution: 'Call mix',
+      params: 'Parameters',
+      recall: 'Recall',
+      truncation: 'Truncation',
+      raw: 'Raw result',
+      hits: 'hits',
+      files: 'files',
+      chars: 'chars',
+      complete: 'complete',
+      truncatedBadge: 'truncated',
+      noMatch: 'No memory matched.',
+      written: 'Written content',
+      deleted: 'Deleted files',
       sessionEmptyHint: 'This session ({id}) has not called a memory tool yet. Each conversation only shows its own calls; open the conversation where you used memory. Ask the agent to search or remember something here to create one.',
       sessionChars: 'chars',
       createdEntry: 'created',
@@ -141,6 +154,19 @@ window.__ModuleLoader__.load({
       sessionEmpty: '本会话还没有用过记忆。',
       sessionPending: '等待结果',
       sessionInjection: '本会话注入的记忆',
+      distribution: '调用构成',
+      params: '入参',
+      recall: '召回',
+      truncation: '截断',
+      raw: '原始返回',
+      hits: '条命中',
+      files: '个文件',
+      chars: '字符',
+      complete: '完整',
+      truncatedBadge: '已截断',
+      noMatch: '没有匹配。',
+      written: '写入内容',
+      deleted: '删除的文件',
       sessionEmptyHint: '本会话（{id}）还没有调用记忆工具。活动只统计当前会话；如果你在别的会话里用过记忆，请切到那个会话查看。在当前会话里让 agent「搜一下记忆」或「记住…」也会产生记录。',
       sessionChars: '字符',
       createdEntry: '新建',
@@ -173,6 +199,10 @@ window.__ModuleLoader__.load({
     const fmtDate = (ms) => {
       const date = new Date(ms)
       return `${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+    }
+    const clock = (ms) => {
+      const date = new Date(ms)
+      return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
     }
     const fmtBytes = (bytes) => {
       if (bytes < 1024) return `${bytes} B`
@@ -251,6 +281,29 @@ window.__ModuleLoader__.load({
       .dm-result-file { color: var(--dsw-alias-brand-primary); font-size: 10px; word-break: break-all; }
       .dm-result-line { margin-top: 2px; color: var(--dsw-alias-label-secondary); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .dm-session-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .dm-session-hero { display: flex; align-items: center; gap: 12px; padding: 18px 20px; margin-bottom: 14px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent), transparent 62%), var(--dsw-alias-bg-layer-1); }
+      .dm-session-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+      .dm-card { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+      .dm-card:hover { border-color: var(--dsw-alias-border-l2); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+      .dm-bar { height: 7px; border-radius: 999px; background: var(--dsw-alias-bg-layer-2); overflow: hidden; margin-top: 10px; }
+      .dm-bar span { display: block; height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+      .dm-stack { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--dsw-alias-bg-layer-2); margin-top: 4px; }
+      .dm-stack span { display: block; height: 100%; transition: width 0.4s ease; }
+      .dm-trunc { align-self: start; padding: 2px 7px; border-radius: 999px; font-size: 9px; color: var(--dsw-alias-state-warn-primary); border: 1px solid var(--dsw-alias-state-warn-primary); }
+      .dm-call { width: 100%; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+      .dm-call:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dm-drawer-wide { width: min(920px, 96vw); }
+      .dm-detail-section { margin-bottom: 16px; }
+      .dm-detail-title { font-size: 11px; font-weight: 600; color: var(--dsw-alias-label-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+      .dm-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+      .dm-pill { padding: 2px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 999px; font-size: 10px; color: var(--dsw-alias-label-secondary); }
+      .dm-pill-warn { color: var(--dsw-alias-state-warn-primary); border-color: var(--dsw-alias-state-warn-primary); }
+      .dm-json { margin: 0; padding: 10px 12px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-base); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
+      .dm-raw { max-height: 420px; }
+      .dm-hit { padding: 7px 0; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+      .dm-hit:last-child { border-bottom: 0; }
+      .dm-hit-file { font-size: 10px; color: var(--dsw-alias-brand-primary); word-break: break-all; }
+      .dm-hit-text { margin-top: 2px; font-size: 11px; }
       .dm-timeline { display: flex; flex-direction: column; }
       .dm-call { display: grid; grid-template-columns: 58px 88px minmax(0, 1fr); gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; }
       .dm-call:last-child { border-bottom: 0; }
@@ -842,11 +895,180 @@ window.__ModuleLoader__.load({
       return t(TOOL_BADGE[call.name] ?? 'sessionCalls')
     }
 
+    const TOOL_COLORS = {
+      memory_context: 'var(--dsw-alias-brand-primary)',
+      memory_search: 'var(--dsw-alias-state-success-primary)',
+      memory_write: 'var(--dsw-alias-state-warn-primary)',
+      memory_forget: 'var(--dsw-alias-state-error-primary)',
+    }
+
+    function toolLabel(t, name) {
+      return t(TOOL_BADGE[name] ?? 'sessionCalls')
+    }
+
+    function MetaBar({ value, cap, tone }) {
+      const pct = Math.max(2, Math.min(100, cap === 0 ? 0 : Math.round((value / cap) * 100)))
+      return h(
+        'div',
+        { className: 'dm-bar' },
+        h('span', {
+          style: {
+            width: `${pct}%`,
+            background: tone === 'warn' ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-brand-primary)',
+          },
+        }),
+      )
+    }
+
+    function CallDrawer({ call, t, onClose }) {
+      const meta = call.meta ?? {}
+      const raw = call.result?.text ?? ''
+      const status = call.result === null ? t('sessionPending') : call.result.isError ? 'error' : 'ok'
+      const rows = []
+      rows.push(
+        h(
+          'section',
+          { key: 'params', className: 'dm-detail-section' },
+          h('div', { className: 'dm-detail-title' }, t('params')),
+          h('pre', { className: 'dm-json' }, JSON.stringify(call.args, null, 2)),
+        ),
+      )
+
+      if (call.name === 'memory_search') {
+        rows.push(
+          h(
+            'section',
+            { key: 'recall', className: 'dm-detail-section' },
+            h('div', { className: 'dm-detail-title' }, t('recall')),
+            h(
+              'div',
+              { className: 'dm-pills' },
+              h('span', { className: 'dm-pill' }, `${t('hits')} ${meta.hits?.length ?? 0}`),
+              h('span', { className: 'dm-pill' }, `${t('files')} ${meta.files ?? 0}`),
+              h('span', { className: 'dm-pill' }, `${t('chars')} ${meta.chars ?? 0}`),
+              meta.truncated ? h('span', { className: 'dm-pill dm-pill-warn' }, t('truncatedBadge')) : null,
+            ),
+            meta.noMatch === true
+              ? h('div', { className: 'dm-empty' }, t('noMatch'))
+              : (meta.hits ?? []).map((hit) =>
+                  h(
+                    'div',
+                    { key: `${hit.scope}:${hit.file}:${hit.line}`, className: 'dm-hit' },
+                    h('div', { className: 'dm-hit-file' }, `[${hit.scope}] ${hit.file}:${hit.line}`),
+                    h('div', { className: 'dm-hit-text' }, hit.text),
+                  ),
+                ),
+          ),
+        )
+      }
+
+      if (call.name === 'memory_context') {
+        rows.push(
+          h(
+            'section',
+            { key: 'context', className: 'dm-detail-section' },
+            h('div', { className: 'dm-detail-title' }, t('scope')),
+            h(
+              'div',
+              { className: 'dm-pills' },
+              (meta.scopes ?? []).map((scope) => h('span', { key: scope, className: 'dm-pill' }, scope)),
+              meta.project === '' ? null : h('span', { className: 'dm-pill' }, `${t('project')} ${meta.project}`),
+              h('span', { className: 'dm-pill' }, `indexes ${meta.indexes ?? 0}`),
+            ),
+          ),
+        )
+      }
+
+      if (call.name === 'memory_write') {
+        rows.push(
+          h(
+            'section',
+            { key: 'write', className: 'dm-detail-section' },
+            h('div', { className: 'dm-detail-title' }, t('written')),
+            h(
+              'div',
+              { className: 'dm-pills' },
+              h('span', { className: 'dm-pill' }, `${meta.contentChars ?? 0} ${t('chars')}`),
+              h('span', { className: 'dm-pill' }, `${t('type')} ${meta.type ?? call.args.type ?? 'reference'}`),
+            ),
+            h('pre', { className: 'dm-json' }, meta.contentPreview ?? ''),
+          ),
+        )
+      }
+
+      if (call.name === 'memory_forget') {
+        rows.push(
+          h(
+            'section',
+            { key: 'forget', className: 'dm-detail-section' },
+            h('div', { className: 'dm-detail-title' }, t('deleted')),
+            h('div', { className: 'dm-pills' }, h('span', { className: 'dm-pill' }, `${meta.found ?? 0} found`)),
+            h('pre', { className: 'dm-json' }, (meta.deleted ?? []).join('\n')),
+          ),
+        )
+      }
+
+      rows.push(
+        h(
+          'section',
+          { key: 'trunc', className: 'dm-detail-section' },
+          h('div', { className: 'dm-detail-title' }, t('truncation')),
+          meta.cap === undefined
+            ? h('div', { className: 'dm-muted' }, `${raw.length} ${t('chars')}`)
+            : h(
+                React.Fragment,
+                null,
+                h(MetaBar, { value: raw.length, cap: meta.cap, tone: meta.truncated ? 'warn' : 'ok' }),
+                h(
+                  'div',
+                  { className: 'dm-scope-meta' },
+                  `${raw.length} / ${meta.cap} ${t('chars')} · ${meta.truncated ? t('truncatedBadge') : t('complete')}`,
+                ),
+              ),
+        ),
+      )
+
+      rows.push(
+        h(
+          'section',
+          { key: 'raw', className: 'dm-detail-section' },
+          h('div', { className: 'dm-detail-title' }, t('raw')),
+          h('pre', { className: 'dm-json dm-raw' }, raw),
+        ),
+      )
+
+      return h(
+        'div',
+        { className: 'dm-backdrop', onClick: onClose },
+        h(
+          'aside',
+          { className: 'dm-drawer dm-drawer-wide', onClick: (event) => event.stopPropagation() },
+          h(
+            'div',
+            { className: 'dm-drawer-head' },
+            h(
+              'div',
+              null,
+              h('div', { className: 'dm-drawer-title' }, toolLabel(t, call.name)),
+              h(
+                'div',
+                { className: 'dm-drawer-path' },
+                `${clock(call.time)} · T${call.turn} / S${call.step} · ${status}`,
+              ),
+            ),
+            h('div', { className: 'dm-drawer-actions' }, h('button', { className: 'dm-btn', type: 'button', onClick: onClose }, t('close'))),
+          ),
+          h('div', { className: 'dm-drawer-body' }, rows),
+        ),
+      )
+    }
+
     function SessionMemoryPage({ sessionId, t }) {
       const [data, setData] = useState(null)
       const [error, setError] = useState('')
       const [loading, setLoading] = useState(true)
       const [selected, setSelected] = useState(null)
+      const [detail, setDetail] = useState(null)
 
       const load = useCallback(async () => {
         if (typeof sessionId !== 'string' || sessionId === '') {
@@ -881,13 +1103,11 @@ window.__ModuleLoader__.load({
         }
       }, [])
 
-      const counts = data?.counts ?? { total: 0, search: 0, write: 0, forget: 0 }
+      const counts = data?.counts ?? { total: 0, context: 0, search: 0, write: 0, forget: 0 }
       const calls = data?.calls ?? []
       const writes = data?.writes ?? []
-      const clock = (ms) => {
-        const date = new Date(ms)
-        return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
-      }
+      const injection = data?.injection
+      const shortId = typeof sessionId === 'string' ? sessionId.slice(-8) : '—'
 
       return h(
         'div',
@@ -898,20 +1118,18 @@ window.__ModuleLoader__.load({
           { className: 'dm-wrap' },
           h(
             'div',
-            { className: 'dm-head' },
+            { className: 'dm-session-hero' },
             h(
               'div',
               null,
               h('div', { className: 'dm-title' }, t('sessionTab')),
-              data === null
-                ? h('div', { className: 'dm-root' }, typeof sessionId === 'string' ? sessionId.slice(-8) : '—')
-                : h('div', { className: 'dm-root' }, `${typeof data.sessionId === 'string' ? data.sessionId.slice(-8) : '—'} · ${data.cwd}`),
+              h(
+                'div',
+                { className: 'dm-root' },
+                data === null ? shortId : `${shortId} · ${data.cwd}`,
+              ),
             ),
-            h(
-              'div',
-              { className: 'dm-head-actions' },
-              h('button', { className: 'dm-btn', type: 'button', onClick: load }, t('refresh')),
-            ),
+            h('div', { className: 'dm-head-actions' }, h('button', { className: 'dm-btn', type: 'button', onClick: load }, t('refresh'))),
           ),
           error === '' ? null : h('div', { className: 'dm-error' }, `${t('failed')} ${error}`),
           h(
@@ -922,44 +1140,101 @@ window.__ModuleLoader__.load({
             h(Kpi, { label: t('sessionWrite'), value: String(counts.write), hint: '' }),
             h(Kpi, { label: t('sessionForget'), value: String(counts.forget), hint: '' }),
           ),
-          data === null || data.injection === undefined
-            ? null
-            : h(
-                'div',
-                { className: 'dm-card' },
-                h('div', { className: 'dm-card-title' }, t('sessionInjection')),
-                h(
+          h(
+            'div',
+            { className: 'dm-session-grid' },
+            injection === undefined
+              ? null
+              : h(
                   'div',
-                  { className: 'dm-scope-meta' },
-                  `${data.injection.scopes.join(' + ') || '—'} · ${data.injection.project ?? '—'} · ${data.injection.chars} ${t('sessionChars')}`,
+                  { className: 'dm-card' },
+                  h('div', { className: 'dm-card-title' }, t('sessionInjection')),
+                  h(
+                    'div',
+                    { className: 'dm-pills' },
+                    injection.scopes.map((scope) => h('span', { key: scope, className: 'dm-pill' }, scope)),
+                    injection.project === null ? null : h('span', { className: 'dm-pill' }, `${t('project')} ${injection.project}`),
+                    injection.truncated ? h('span', { className: 'dm-pill dm-pill-warn' }, t('truncatedBadge')) : null,
+                  ),
+                  h(MetaBar, {
+                    value: injection.chars,
+                    cap: injection.budget,
+                    tone: injection.truncated ? 'warn' : 'ok',
+                  }),
+                  h(
+                    'div',
+                    { className: 'dm-scope-meta' },
+                    `${injection.chars} / ${injection.budget} ${t('sessionChars')}`,
+                  ),
+                ),
+            h(
+              'div',
+              { className: 'dm-card' },
+              h('div', { className: 'dm-card-title' }, t('distribution')),
+              h(
+                'div',
+                { className: 'dm-stack' },
+                ['memory_context', 'memory_search', 'memory_write', 'memory_forget'].map((name) => {
+                  const value = name === 'memory_context' ? counts.context : name === 'memory_search' ? counts.search : name === 'memory_write' ? counts.write : counts.forget
+                  return value === 0
+                    ? null
+                    : h('span', {
+                        key: name,
+                        style: {
+                          width: `${(value / Math.max(1, counts.total)) * 100}%`,
+                          background: TOOL_COLORS[name],
+                        },
+                      })
+                }),
+              ),
+              h(
+                'div',
+                { className: 'dm-type-list' },
+                ['memory_context', 'memory_search', 'memory_write', 'memory_forget'].map((name) =>
+                  h(
+                    'div',
+                    { key: name, className: 'dm-type-row' },
+                    h('i', { style: { background: TOOL_COLORS[name] } }),
+                    h('span', null, toolLabel(t, name)),
+                    h('b', null, String(name === 'memory_context' ? counts.context : name === 'memory_search' ? counts.search : name === 'memory_write' ? counts.write : counts.forget)),
+                  ),
                 ),
               ),
+            ),
+          ),
           h(
             'div',
             { className: 'dm-card dm-list' },
             h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionTimeline'))),
             calls.length === 0
-              ? h('div', { className: 'dm-empty' }, loading ? t('loading') : t('sessionEmptyHint').replace('{id}', typeof sessionId === 'string' ? sessionId.slice(-8) : '—'))
+              ? h('div', { className: 'dm-empty' }, loading ? t('loading') : t('sessionEmptyHint').replace('{id}', shortId))
               : h(
                   'div',
                   { className: 'dm-timeline' },
                   calls.map((call) =>
                     h(
-                      'div',
-                      { key: call.id, className: 'dm-call' },
+                      'button',
+                      { key: call.id, type: 'button', className: 'dm-call', onClick: () => setDetail(call) },
                       h('div', { className: 'dm-call-time' }, clock(call.time)),
-                      h('div', { className: 'dm-call-badge' }, t(TOOL_BADGE[call.name] ?? 'sessionCalls')),
+                      h('div', { className: 'dm-call-badge', style: { color: TOOL_COLORS[call.name] } }, toolLabel(t, call.name)),
                       h(
                         'div',
                         { className: 'dm-call-main' },
                         h('div', { className: 'dm-call-title' }, callSummary(call, t)),
-                        h('div', { className: 'dm-call-arg' }, `T${call.turn} / S${call.step}`),
+                        h(
+                          'div',
+                          { className: 'dm-call-arg' },
+                          `T${call.turn} / S${call.step}` +
+                            (call.meta?.hits === undefined ? '' : ` · ${call.meta.files} ${t('files')} · ${call.meta.hits.length} ${t('hits')}`) +
+                            (call.meta?.chars === undefined ? '' : ` · ${call.meta.chars} ${t('chars')}`),
+                        ),
                         h(
                           'div',
                           { className: call.result?.isError === true ? 'dm-call-result dm-err' : 'dm-call-result' },
                           call.result === null ? t('sessionPending') : call.result.text.split('\n')[0],
                         ),
                       ),
+                      call.meta?.truncated === true ? h('span', { className: 'dm-trunc' }, t('truncatedBadge')) : null,
                     ),
                   ),
                 ),
@@ -969,7 +1244,7 @@ window.__ModuleLoader__.load({
             { className: 'dm-card dm-list' },
             h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionWrites'))),
             writes.length === 0
-              ? h('div', { className: 'dm-empty' }, t('sessionEmptyHint').replace('{id}', typeof sessionId === 'string' ? sessionId.slice(-8) : '—'))
+              ? h('div', { className: 'dm-empty' }, t('sessionEmptyHint').replace('{id}', shortId))
               : writes.map((write) =>
                   h(
                     'button',
@@ -986,6 +1261,7 @@ window.__ModuleLoader__.load({
                 ),
           ),
         ),
+        detail === null ? null : h(CallDrawer, { call: detail, t, onClose: () => setDetail(null) }),
         selected === null ? null : h(Drawer, { selected, t, onClose: () => setSelected(null) }),
       )
     }

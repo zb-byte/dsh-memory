@@ -10,6 +10,7 @@ import { overview } from './insights.js'
 import { sessionActivity } from './session.js'
 import { resolveScopes } from './scope.js'
 import { buildDigest } from './digest.js'
+import { readText } from './store.js'
 
 export const ROUTE = '/api/dsh-memory/query'
 
@@ -52,12 +53,16 @@ export function dispatch(config, body, ctx) {
     const data = sessionActivity(session)
     const cwd = session.header?.cwd
     const resolved = resolveScopes(config, cwd)
+    const digest = buildDigest({ config, cwd, resolved })
     data.injection = {
       cwd: cwd ?? '',
       scopes: resolved.active.map((scope) => scope.id),
       primary: resolved.primary?.id ?? null,
       project: resolved.project ?? null,
-      chars: buildDigest({ config, cwd, resolved }).length,
+      chars: digest.length,
+      budget: config.budgetChars,
+      truncated: digest.includes('（系统提示已截断）'),
+      profileChars: readText(config.profile).length,
     }
     for (const write of data.writes) {
       if (write.file === '') continue

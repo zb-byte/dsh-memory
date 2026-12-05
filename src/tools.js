@@ -4,6 +4,7 @@
  */
 import { basename } from 'node:path'
 import { bound, projectIndexScope, scopeOf } from './runtime.js'
+import { CONTEXT_RESULT_CHARS, SEARCH_RESULT_CHARS } from './limits.js'
 import { commitFiles } from './git.js'
 import { deleteFiles, findMatches, indexBody, searchMemory, writeMemory } from './store.js'
 
@@ -35,7 +36,7 @@ function executeContext(_args, exec, ctx, config) {
     const body = indexBody(projectScope)
     if (body !== '') chunks.push(`## Project index: ${projectScope.id}\n${body}`)
   }
-  return bound(chunks.join('\n\n'), 6000)
+  return bound(chunks.join('\n\n'), CONTEXT_RESULT_CHARS)
 }
 
 function executeSearch(args, exec, ctx, config) {
@@ -54,7 +55,7 @@ function executeSearch(args, exec, ctx, config) {
       lines.push(`[${result.scope}] ${result.file}:${match.line} — ${match.text}`)
     }
   }
-  return bound(lines.join('\n'), 5000)
+  return bound(lines.join('\n'), SEARCH_RESULT_CHARS)
 }
 
 function executeWrite(args, exec, ctx, config) {
@@ -80,11 +81,11 @@ function executeForget(args, exec, ctx, config) {
   if (matches.length === 0) return `No memory contains ${JSON.stringify(query)}.`
   if (args.confirm !== true) {
     const list = matches.map((item) => `${item.file} (line ${item.lines.join(', ')})`).join('\n')
-    return bound(`Found ${matches.length} file(s) containing ${JSON.stringify(query)}:\n${list}\n\nNothing was deleted. Call memory_forget again with confirm: true to delete these files.`, 5000)
+    return bound(`Found ${matches.length} file(s) containing ${JSON.stringify(query)}:\n${list}\n\nNothing was deleted. Call memory_forget again with confirm: true to delete these files.`, SEARCH_RESULT_CHARS)
   }
   const { removed, touched } = deleteFiles(resolved.active, matches.map((item) => item.file))
   commitFiles(touched, 'mem: forget [tool: dsh]', config.autoCommit)
-  return bound(`Deleted ${removed.length} file(s):\n${removed.join('\n')}`, 5000)
+  return bound(`Deleted ${removed.length} file(s):\n${removed.join('\n')}`, SEARCH_RESULT_CHARS)
 }
 
 /** 把四个工具注册到当前上下文。 */

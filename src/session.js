@@ -3,8 +3,10 @@
  * 只读；不看别的会话，也不依赖插件自己记状态。
  */
 
+import { CONTEXT_RESULT_CHARS, SEARCH_RESULT_CHARS } from './limits.js'
+
 const MEMORY_TOOLS = new Set(['memory_context', 'memory_search', 'memory_write', 'memory_forget'])
-const RESULT_LIMIT = 400
+const RESULT_LIMIT = 8000
 
 function parseArgs(raw) {
   if (typeof raw !== 'string' || raw === '') return {}
@@ -28,6 +30,63 @@ function textOf(message) {
 function trim(text) {
   const value = String(text ?? '').trim()
   return value.length > RESULT_LIMIT ? `${value.slice(0, RESULT_LIMIT - 1)}…` : value
+}
+
+function parseHits(text) {
+  const hits = []
+  for (const line of text.split('\n')) {
+    const match = /^\[([^\]]+)\] (.+):(\d+) — (.*)$/.exec(line)
+    if (match !== null) hits.push({ scope: match[1], file: match[2], line: Number(match[3]), text: match[4] })
+  }
+  return hits
+}
+
+function firstMatch(text, pattern) {
+  const match = pattern.exec(text)
+  return match === null ? '' : match[1]
+}
+
+/** 给 UI 用的派生信息：召回、截断、字符数。 */
+function describe(call) {
+  const text = call.result?.text ?? ''
+  const base = { chars: text.length, truncated: text.includes('（已截断）') }
+  if (call.name === 'memory_search') {
+    const hits = parseHits(text)
+    return {
+      ...base,
+      cap: SEARCH_RESULT_CHARS,
+      hits,
+      files: new Set(hits.map((hit) => hit.file)).size,
+      scopes: [...new Set(hits.map((hit) => hit.scope))],
+      noMatch: text.startsWith('No memory matched'),
+    }
+  }
+  if (call.name === 'memory_context') {
+    const scopes = firstMatch(text, /^Visible scopes: (.*)$/m)
+      .split(',')
+      .map((scope) => scope.trim())
+      .filter((scope) => scope !== '' && scope !== '(none)')
+    return {
+      ...base,
+      cap: CONTEXT_RESULT_CHARS,
+      scopes,
+      indexes: (text.match(/^## Index: /gm) ?? []).length,
+      primary: firstMatch(text, /^Primary scope: (.*)$/m),
+      project: firstMatch(text, /^Project: (.*)$/m),
+    }
+  }
+  if (call.name === 'memory_forget') {
+    const deleted = text
+      .split('\n')
+      .filter((line) => line.trim().endsWith('.md'))
+      .map((line) => line.trim())
+    return {
+      ...base,
+      found: Number(firstMatch(text, /Found (\d+) file/)) || 0,
+      deleted,
+    }
+  }
+  return { ...base, contentChars: call.args.contentChars ?? 0, contentPreview: call.args.contentPreview ?? '' }
 }
 
 function writeOf(call) {
@@ -61,7 +120,12 @@ export function sessionActivity(session) {
       const name = event.data.name
       if (!MEMORY_TOOLS.has(name)) continue
       const args = parseArgs(event.data.arguments)
-      if (name === 'memory_write') delete args.content
+      if (name === 'memory_write') {
+        const content = String(args.content ?? '')
+        args.contentChars = content.length
+        args.contentPreview = content.length > 2000 ? `${content.slice(0, 2000)}…` : content
+        delete args.content
+      }
       const call = {
         id: event.data.callId,
         name,
@@ -81,6 +145,7 @@ export function sessionActivity(session) {
         isError: event.data.message?.isError === true,
         text: trim(textOf(event.data.message)),
       }
+      call.meta = describe(call)
     }
   }
 

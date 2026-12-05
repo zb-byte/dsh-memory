@@ -65,6 +65,8 @@ test('只提取 memory_* 调用并配对结果', () => {
   assert.equal(search.args.query, '16GB')
   assert.equal(search.result.text, 'hit one\nhit two')
   assert.equal(search.result.isError, false)
+  assert.equal(search.meta.chars, 'hit one\nhit two'.length)
+  assert.equal(search.meta.hits.length, 0)
 })
 
 test('写入结果解析出文件、范围和是否更新', () => {
@@ -77,6 +79,33 @@ test('写入结果解析出文件、范围和是否更新', () => {
   assert.equal(write.file, '/root/work/projects/iota/pref.md')
   assert.equal(write.where, 'work/iota')
   assert.equal(write.updating, false)
+  const call = activity.calls[0]
+  assert.equal(call.args.content, undefined)
+  assert.equal(call.meta.contentChars, '用中文'.length)
+})
+
+test('搜索召回行会解析成 scope / 文件 / 行号', () => {
+  const hit = {
+    type: 'tool/result',
+    seq: 2,
+    time: 110,
+    data: {
+      turn: 1,
+      step: 2,
+      message: {
+        role: 'tool',
+        toolCallId: 'c1',
+        content: [{ type: 'text', text: '[common] /root/a.md:3 — hello\n[work] /root/b.md:9 — world' }],
+      },
+    },
+  }
+  const activity = sessionActivity(fakeSession([searchCall, hit]))
+  const meta = activity.calls[0].meta
+  assert.equal(meta.hits.length, 2)
+  assert.deepEqual(meta.scopes, ['common', 'work'])
+  assert.equal(meta.files, 2)
+  assert.equal(meta.cap, 5000)
+  assert.equal(meta.truncated, false)
 })
 
 test('没有结果时保留 pending 状态', () => {
