@@ -79,6 +79,10 @@ window.__ModuleLoader__.load({
       sessionPending: 'pending',
       sessionInjection: 'Memory injected into this session',
       distribution: 'Call mix',
+      statusOk: 'ok',
+      statusError: 'error',
+      searchedScopes: 'searched',
+      sessionNoWrites: 'This session has not written a memory yet.',
       params: 'Parameters',
       recall: 'Recall',
       truncation: 'Truncation',
@@ -155,6 +159,10 @@ window.__ModuleLoader__.load({
       sessionPending: '等待结果',
       sessionInjection: '本会话注入的记忆',
       distribution: '调用构成',
+      statusOk: '成功',
+      statusError: '失败',
+      searchedScopes: '搜索范围',
+      sessionNoWrites: '本会话还没有写入记忆。',
       params: '入参',
       recall: '召回',
       truncation: '截断',
@@ -324,6 +332,20 @@ window.__ModuleLoader__.load({
       .dm-drawer-path { margin-top: 3px; font-size: 10px; color: var(--dsw-alias-label-secondary); word-break: break-all; }
       .dm-drawer-actions { margin-left: auto; display: flex; gap: 6px; }
       .dm-drawer-body { flex: 1; overflow: auto; padding: 14px 16px 24px; }
+      @media (max-width: 980px) {
+        .dm-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .dm-session-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dm-charts { grid-template-columns: 1fr 1fr; }
+        .dm-scopes { grid-template-columns: 1fr 1fr; }
+        .dm-session-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 680px) {
+        .dm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dm-charts { grid-template-columns: 1fr; }
+        .dm-scopes { grid-template-columns: 1fr; }
+        .dm-search { width: 100%; max-width: none; }
+        .dm-head-actions { width: 100%; }
+      }
       .dm-drawer-body pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.65; }
     `
 
@@ -722,7 +744,7 @@ window.__ModuleLoader__.load({
                 placeholder: t('search'),
                 onChange: (event) => setQueryText(event.target.value),
               }),
-              h('button', { className: 'dm-btn', type: 'button', onClick: load }, t('refresh')),
+              h('button', { className: 'dm-btn', type: 'button', onClick: () => load() }, t('refresh')),
             ),
           ),
           error === '' ? null : h('div', { className: 'dm-error' }, `${t('failed')} ${error}`),
@@ -923,7 +945,7 @@ window.__ModuleLoader__.load({
     function CallDrawer({ call, t, onClose }) {
       const meta = call.meta ?? {}
       const raw = call.result?.text ?? ''
-      const status = call.result === null ? t('sessionPending') : call.result.isError ? 'error' : 'ok'
+      const status = call.result === null ? t('sessionPending') : call.result.isError ? t('statusError') : t('statusOk')
       const rows = []
       rows.push(
         h(
@@ -943,6 +965,7 @@ window.__ModuleLoader__.load({
             h(
               'div',
               { className: 'dm-pills' },
+              (meta.searchedScopes ?? meta.scopes ?? []).map((scope) => h('span', { key: scope, className: 'dm-pill' }, scope)),
               h('span', { className: 'dm-pill' }, `${t('hits')} ${meta.hits?.length ?? 0}`),
               h('span', { className: 'dm-pill' }, `${t('files')} ${meta.files ?? 0}`),
               h('span', { className: 'dm-pill' }, `${t('chars')} ${meta.chars ?? 0}`),
@@ -1070,13 +1093,13 @@ window.__ModuleLoader__.load({
       const [selected, setSelected] = useState(null)
       const [detail, setDetail] = useState(null)
 
-      const load = useCallback(async () => {
+      const load = useCallback(async (silent = false) => {
         if (typeof sessionId !== 'string' || sessionId === '') {
           setError('missing session id')
           setLoading(false)
           return
         }
-        setLoading(true)
+        if (silent !== true) setLoading(true)
         setError('')
         try {
           setData(await query({ action: 'session', sessionId }))
@@ -1089,6 +1112,13 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         void load()
+      }, [load])
+
+      useEffect(() => {
+        const timer = setInterval(() => {
+          if (typeof document === 'undefined' || document.visibilityState === 'visible') void load(true)
+        }, 5000)
+        return () => clearInterval(timer)
       }, [load])
 
       const openWrite = useCallback(async (write) => {
@@ -1129,7 +1159,7 @@ window.__ModuleLoader__.load({
                 data === null ? shortId : `${shortId} · ${data.cwd}`,
               ),
             ),
-            h('div', { className: 'dm-head-actions' }, h('button', { className: 'dm-btn', type: 'button', onClick: load }, t('refresh'))),
+            h('div', { className: 'dm-head-actions' }, h('button', { className: 'dm-btn', type: 'button', onClick: () => load() }, t('refresh'))),
           ),
           error === '' ? null : h('div', { className: 'dm-error' }, `${t('failed')} ${error}`),
           h(
@@ -1244,7 +1274,7 @@ window.__ModuleLoader__.load({
             { className: 'dm-card dm-list' },
             h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionWrites'))),
             writes.length === 0
-              ? h('div', { className: 'dm-empty' }, t('sessionEmptyHint').replace('{id}', shortId))
+              ? h('div', { className: 'dm-empty' }, t('sessionNoWrites'))
               : writes.map((write) =>
                   h(
                     'button',

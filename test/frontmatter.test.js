@@ -23,6 +23,13 @@ test('顶层字段和一层嵌套的 metadata 都能读', () => {
   assert.equal(body.trim(), '正文')
 })
 
+test('空的标量字段保持空字符串，不会被当成嵌套块', () => {
+  const text = ['---', 'name: x', 'valid_until:', 'description:', '---', '正文'].join('\n')
+  const { data } = parseFrontmatter(text)
+  assert.equal(data.valid_until, '')
+  assert.equal(data.description, '')
+})
+
 test('写出的头部保持扁平，metadata 原样保留', () => {
   const text = stringifyFrontmatter(
     { name: 'x', description: 'y', type: 'user', metadata: { type: 'user', node_type: 'memory' } },

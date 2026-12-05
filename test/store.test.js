@@ -62,6 +62,25 @@ test('同名写入是更新，不是新增', () => {
   assert.match(readMemory(second.file).body, /第二版/)
 })
 
+test('更新旧条目时保留未知的顶层字段', () => {
+  const scope = tempScope()
+  const dir = layout(scope).memories
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(
+    join(dir, 'legacy.md'),
+    '---\nname: legacy\ndescription: 旧条目\ntype: user\nupdated: 2026-01-01\noriginSessionId: abc\n---\n旧内容\n',
+    'utf8',
+  )
+  const { file, updating } = writeMemory(scope, undefined, { name: 'legacy', content: '新内容' })
+  assert.equal(updating, true)
+  const text = readFileSync(file, 'utf8')
+  const today = new Date()
+  const stamp = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+  assert.match(text, new RegExp(`updated: ${stamp}`))
+  assert.match(text, /originSessionId: abc/)
+  assert.match(text, /新内容/)
+})
+
 test('不给名字时生成唯一文件名', () => {
   const scope = tempScope()
   const first = writeMemory(scope, undefined, { content: '没有名字的一条' })

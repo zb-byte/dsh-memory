@@ -89,7 +89,7 @@ projects/<项目>/MEMORY.md 项目索引
 
 只读：没有编辑和删除，写入仍然走 `memory_write` 工具。`projects/_old` 下的归档条目不进入统计和列表。
 
-页面数据来自 Host 注册的 `POST /api/dsh-memory/query`，和页面同源、走同一套浏览器鉴权，只接受 `overview`、`catalog`、`entries`、`read`、`search` 五个动作，只读 scope 目录里的 `.md`。
+页面数据来自 Host 注册的 `POST /api/dsh-memory/query`，和页面同源、走同一套浏览器鉴权，只接受 `overview`、`session`、`catalog`、`entries`、`read`、`search` 六个动作，只读 scope 目录里的 `.md`。
 
 ## 安全
 

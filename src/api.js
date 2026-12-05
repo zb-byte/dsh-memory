@@ -64,6 +64,10 @@ export function dispatch(config, body, ctx) {
       truncated: digest.includes('（系统提示已截断）'),
       profileChars: readText(config.profile).length,
     }
+    const searchedScopes = resolved.active.map((scope) => scope.id)
+    for (const call of data.calls) {
+      if (call.name === 'memory_search' && call.meta !== undefined) call.meta.searchedScopes = searchedScopes
+    }
     for (const write of data.writes) {
       if (write.file === '') continue
       const scope = config.scopes.find((item) => write.file === item.dir || write.file.startsWith(`${item.dir}/`))

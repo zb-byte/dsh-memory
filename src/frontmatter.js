@@ -50,12 +50,12 @@ export function parseFrontmatter(text) {
       continue
     }
     const value = match[2] ?? ''
-    if (value.trim() === '') {
-      section = match[1]
-      data[section] = {}
+    if (value.trim() === '' && match[1] === 'metadata') {
+      section = 'metadata'
+      data.metadata = {}
     } else {
       section = null
-      data[match[1]] = unquote(value)
+      data[match[1]] = value.trim() === '' ? '' : unquote(value)
     }
   }
   return { data, body }
@@ -68,6 +68,12 @@ export function stringifyFrontmatter(data, body) {
   for (const key of order) {
     const value = data[key]
     if (value === undefined || value === null || value === '') continue
+    lines.push(`${key}: ${quote(String(value))}`)
+  }
+  // 保留旧条目的其它顶层字段（例如 updated、originSessionId），更新时不丢。
+  for (const [key, value] of Object.entries(data)) {
+    if (order.includes(key) || key === 'metadata') continue
+    if (value === undefined || value === null || typeof value === 'object' || String(value) === '') continue
     lines.push(`${key}: ${quote(String(value))}`)
   }
   if (data.metadata !== null && typeof data.metadata === 'object') {

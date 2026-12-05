@@ -2,7 +2,7 @@
  * 只读目录：把 scope 里的条目和项目整理成 UI 能直接用的形状。
  * 与 store 的区别：store 负责写和索引，这里只负责列和读。
  */
-import { existsSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { parseFrontmatter, summarize } from './frontmatter.js'
 import { layout, readText } from './store.js'
@@ -22,7 +22,7 @@ function entryOf(scope, file, project) {
   const { data, body } = parseFrontmatter(text)
   return {
     name: data.name ?? file.slice(file.lastIndexOf('/') + 1, -3),
-    description: data.description ?? summarize(body),
+    description: typeof data.description === 'string' ? data.description : summarize(body),
     file: relative(scope.dir, file).split('\\').join('/'),
     project: project ?? null,
     type: data.type ?? data.metadata?.type ?? 'reference',
@@ -110,11 +110,24 @@ export function searchAll(scopes, pattern, limit = 100) {
 
 /** 读一个条目；只允许读 scope 目录里的 .md。 */
 export function readEntry(scope, rel) {
-  const root = resolve(scope.dir)
-  const file = resolve(root, rel)
-  if (!file.startsWith(`${root}${sep}`) || !file.endsWith('.md')) {
+  let root
+  try {
+    root = realpathSync(resolve(scope.dir))
+  } catch {
+    throw new Error('memory file not found')
+  }
+  const lexical = resolve(root, rel)
+  if (!lexical.startsWith(`${root}${sep}`) || !lexical.endsWith('.md')) {
     throw new Error('invalid memory file')
   }
-  if (!existsSync(file)) throw new Error('memory file not found')
+  let file
+  try {
+    file = realpathSync(lexical)
+  } catch {
+    throw new Error('memory file not found')
+  }
+  if (!file.startsWith(`${root}${sep}`)) {
+    throw new Error('invalid memory file')
+  }
   return readText(file)
 }

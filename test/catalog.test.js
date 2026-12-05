@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { catalog, listEntries, listProjects, readEntry, searchAll } from '../src/catalog.js'
@@ -67,6 +67,14 @@ test('读条目只允许 scope 内的 markdown', () => {
   assert.throws(() => readEntry(scope, '../outside.md'), /invalid memory file/)
   assert.throws(() => readEntry(scope, 'memories/pref.txt'), /invalid memory file/)
   assert.throws(() => readEntry(scope, 'memories/missing.md'), /not found/)
+})
+
+test('指向 scope 外的软链不能读', () => {
+  const scope = scopeWithFixtures()
+  const outside = mkdtempSync(join(tmpdir(), 'dsh-memory-outside-'))
+  writeFileSync(join(outside, 'secret.md'), 'secret', 'utf8')
+  symlinkSync(join(outside, 'secret.md'), join(scope.dir, 'memories', 'link.md'))
+  assert.throws(() => readEntry(scope, 'memories/link.md'), /invalid memory file/)
 })
 
 test('无效正则给出明确错误', () => {

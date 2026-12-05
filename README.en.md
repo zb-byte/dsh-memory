@@ -89,7 +89,7 @@ The plugin adds a **Memory** icon to the sidebar. It opens a main-column dashboa
 
 Read-only: no editing or deleting; writes still go through `memory_write`. Entries under `projects/_old` stay out of the dashboard.
 
-The page reads `POST /api/dsh-memory/query`, a same-origin Host route with the same browser authentication. It accepts `overview`, `catalog`, `entries`, `read`, and `search`, and only reads `.md` files inside a scope.
+The page reads `POST /api/dsh-memory/query`, a same-origin Host route with the same browser authentication. It accepts `overview`, `session`, `catalog`, `entries`, `read`, and `search`, and only reads `.md` files inside a scope.
 
 ## Safety
 

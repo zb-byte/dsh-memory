@@ -2,6 +2,6 @@
   "meta": {
     "title": "Memory",
     "description": "Local, git-backed Markdown memory for DeepSeek Harness. Durable notes are scoped by directory, injected into the prompt under a character budget, and written through four tools.",
-    "detail": "docs/DETAIL.md"
+    "detail": "docs/DETAIL.en.md"
   }
 }

@@ -62,6 +62,16 @@ test('session 动作提取当前会话的记忆活动并补上 scope', () => {
   const events = [
     {
       type: 'tool/call',
+      time: 0.5,
+      data: { turn: 1, step: 1, callId: 'c0', name: 'memory_search', arguments: JSON.stringify({ query: 'x' }) },
+    },
+    {
+      type: 'tool/result',
+      time: 0.6,
+      data: { turn: 1, step: 1, message: { toolCallId: 'c0', content: [{ type: 'text', text: '[work] /root/a.md:1 — hit' }] } },
+    },
+    {
+      type: 'tool/call',
       time: 1,
       data: { turn: 1, step: 1, callId: 'c1', name: 'memory_write', arguments: JSON.stringify({ name: 'plan', type: 'project' }) },
     },
@@ -75,6 +85,8 @@ test('session 动作提取当前会话的记忆活动并补上 scope', () => {
   const ctx = { get: (name) => (name === 'sessions' ? { get: () => session } : undefined) }
   const data = dispatch(config, { action: 'session', sessionId: 's1' }, ctx)
   assert.equal(data.counts.write, 1)
+  const search = data.calls.find((call) => call.name === 'memory_search')
+  assert.deepEqual(search.meta.searchedScopes, ['work'])
   assert.equal(data.writes[0].scope, 'work')
   assert.equal(data.writes[0].relative, 'projects/demo/plan.md')
   assert.deepEqual(data.injection.scopes, ['work'])

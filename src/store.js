@@ -216,6 +216,7 @@ export function writeMemory(scope, project, input, options = {}) {
     .trim()
     .slice(0, 160)) || slug
   const data = {
+    ...previous,
     name: slug,
     description,
     type,
@@ -225,6 +226,7 @@ export function writeMemory(scope, project, input, options = {}) {
     valid_until: input.validUntil ?? previous.valid_until,
     metadata: previous.metadata,
   }
+  if (previous.updated !== undefined) data.updated = today()
 
   ensureDir(dirname(file))
   writeFileSync(file, stringifyFrontmatter(data, content), 'utf8')
