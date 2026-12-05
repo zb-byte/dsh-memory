@@ -77,6 +77,9 @@ window.__ModuleLoader__.load({
       sessionWrites: 'Memories written in this session',
       sessionEmpty: 'This session has not used memory yet.',
       sessionPending: 'pending',
+      sessionInjection: 'Memory injected into this session',
+      sessionEmptyHint: 'This session has not called a memory tool yet. Ask the agent to search or remember something, and the calls will appear here.',
+      sessionChars: 'chars',
       createdEntry: 'created',
       updatedEntry: 'updated',
       truncated: 'Showing the first 100; narrow the filters to see more ({n} total).',
@@ -137,6 +140,9 @@ window.__ModuleLoader__.load({
       sessionWrites: '本会话生成的记忆',
       sessionEmpty: '本会话还没有用过记忆。',
       sessionPending: '等待结果',
+      sessionInjection: '本会话注入的记忆',
+      sessionEmptyHint: '本会话还没有调用记忆工具。让 agent「搜一下记忆」或「记住…」就会产生记录；每次会话启动也会自动注入画像和索引。',
+      sessionChars: '字符',
       createdEntry: '新建',
       updatedEntry: '更新',
       truncated: '只显示前 100 条，用筛选缩小范围（共 {n} 条）。',
@@ -892,12 +898,24 @@ window.__ModuleLoader__.load({
             h(Kpi, { label: t('sessionWrite'), value: String(counts.write), hint: '' }),
             h(Kpi, { label: t('sessionForget'), value: String(counts.forget), hint: '' }),
           ),
+          data === null
+            ? null
+            : h(
+                'div',
+                { className: 'dm-card' },
+                h('div', { className: 'dm-card-title' }, t('sessionInjection')),
+                h(
+                  'div',
+                  { className: 'dm-scope-meta' },
+                  `${data.injection.scopes.join(' + ') || '—'} · ${data.injection.project ?? '—'} · ${data.injection.chars} ${t('sessionChars')}`,
+                ),
+              ),
           h(
             'div',
             { className: 'dm-card dm-list' },
             h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionTimeline'))),
             calls.length === 0
-              ? h('div', { className: 'dm-empty' }, loading ? t('loading') : t('sessionEmpty'))
+              ? h('div', { className: 'dm-empty' }, loading ? t('loading') : t('sessionEmptyHint'))
               : h(
                   'div',
                   { className: 'dm-timeline' },
@@ -927,7 +945,7 @@ window.__ModuleLoader__.load({
             { className: 'dm-card dm-list' },
             h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionWrites'))),
             writes.length === 0
-              ? h('div', { className: 'dm-empty' }, t('sessionEmpty'))
+              ? h('div', { className: 'dm-empty' }, t('sessionEmptyHint'))
               : writes.map((write) =>
                   h(
                     'button',

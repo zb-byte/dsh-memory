@@ -77,6 +77,8 @@ test('session 动作提取当前会话的记忆活动并补上 scope', () => {
   assert.equal(data.counts.write, 1)
   assert.equal(data.writes[0].scope, 'work')
   assert.equal(data.writes[0].relative, 'projects/demo/plan.md')
+  assert.deepEqual(data.injection.scopes, ['work'])
+  assert.ok(data.injection.chars > 0)
 })
 
 test('未知动作和未知 scope 报错', () => {

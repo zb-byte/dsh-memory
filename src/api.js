@@ -8,6 +8,8 @@ import { relative } from 'node:path'
 import { catalog, listEntries, readEntry, searchAll } from './catalog.js'
 import { overview } from './insights.js'
 import { sessionActivity } from './session.js'
+import { resolveScopes } from './scope.js'
+import { buildDigest } from './digest.js'
 
 export const ROUTE = '/api/dsh-memory/query'
 
@@ -48,6 +50,15 @@ export function dispatch(config, body, ctx) {
     const session = sessions?.get?.(sessionId)
     if (session === undefined) throw new Error('session not found')
     const data = sessionActivity(session)
+    const cwd = session.header?.cwd
+    const resolved = resolveScopes(config, cwd)
+    data.injection = {
+      cwd: cwd ?? '',
+      scopes: resolved.active.map((scope) => scope.id),
+      primary: resolved.primary?.id ?? null,
+      project: resolved.project ?? null,
+      chars: buildDigest({ config, cwd, resolved }).length,
+    }
     for (const write of data.writes) {
       if (write.file === '') continue
       const scope = config.scopes.find((item) => write.file === item.dir || write.file.startsWith(`${item.dir}/`))
