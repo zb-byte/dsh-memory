@@ -75,9 +75,12 @@ test('apply 注册 locale、main 页和侧边栏图标', () => {
   assert.equal(dictionaries[0].dicts.en.title, 'Memory')
   assert.equal(dictionaries[0].dicts.zh.title, '记忆')
 
-  assert.equal(registrations.length, 2)
+  assert.equal(registrations.length, 3)
   const main = registrations.find((item) => item.meta.name === 'main')
   const icon = registrations.find((item) => item.meta.name === 'sidebar.panellist')
+  const session = registrations.find((item) => item.meta.name === 'conversation.view')
+  assert.equal(session.meta.id, 'memory')
+  assert.equal(session.meta.order, 40)
   assert.equal(main.meta.key, 'dsh-memory')
   assert.equal(icon.meta.id, 'dsh-memory')
   assert.equal(icon.meta.order, 20)

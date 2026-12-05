@@ -78,7 +78,7 @@ One memory is one file. Writing appends a line to the matching index and preserv
 
 ## View
 
-The **Memory** icon opens a main-column dashboard: KPIs, an 8-week activity heatmap, 7-day bars, a type donut, per-scope cards, health checks, and a filterable entry table; click a row to read it in a drawer, and the top search covers every scope. `projects/_old` archives are excluded. It is read-only; writes still go through the tools. Data comes from `POST /api/dsh-memory/query`, which accepts `overview`, `catalog`, `entries`, `read`, and `search` and reads only `.md` files inside a scope.
+The **Memory** icon opens a main-column dashboard: KPIs, an 8-week activity heatmap, 7-day bars, a type donut, per-scope cards, health checks, and a filterable entry table; click a row to read it in a drawer, and the top search covers every scope. Every conversation also has a **Memory activity** tab with this session's memory-call timeline and the entries it wrote. `projects/_old` archives are excluded. It is read-only; writes still go through the tools. Data comes from `POST /api/dsh-memory/query`, which accepts `overview`, `catalog`, `entries`, `read`, and `search` and reads only `.md` files inside a scope.
 
 ## Safety and limits
 

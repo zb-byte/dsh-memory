@@ -56,6 +56,29 @@ test('overview 动作返回仪表盘数据', () => {
   assert.equal(data.entries.length, 2)
 })
 
+test('session 动作提取当前会话的记忆活动并补上 scope', () => {
+  const { root, config } = setup()
+  const file = join(root, 'work', 'projects', 'demo', 'plan.md')
+  const events = [
+    {
+      type: 'tool/call',
+      time: 1,
+      data: { turn: 1, step: 1, callId: 'c1', name: 'memory_write', arguments: JSON.stringify({ name: 'plan', type: 'project' }) },
+    },
+    {
+      type: 'tool/result',
+      time: 2,
+      data: { turn: 1, step: 1, message: { toolCallId: 'c1', content: [{ type: 'text', text: `Saved ${file} (work/demo).` }] } },
+    },
+  ]
+  const session = { id: 's1', header: { cwd: root }, snapshotEvents: () => events }
+  const ctx = { get: (name) => (name === 'sessions' ? { get: () => session } : undefined) }
+  const data = dispatch(config, { action: 'session', sessionId: 's1' }, ctx)
+  assert.equal(data.counts.write, 1)
+  assert.equal(data.writes[0].scope, 'work')
+  assert.equal(data.writes[0].relative, 'projects/demo/plan.md')
+})
+
 test('未知动作和未知 scope 报错', () => {
   const { config } = setup()
   assert.throws(() => dispatch(config, { action: 'nope' }), /unknown action/)

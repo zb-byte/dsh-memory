@@ -4,8 +4,10 @@
  * 路由挂在 connection.fetch 上，和页面同源、走同一套浏览器鉴权；
  * 只接受三个动作：catalog（目录）、read（读一条）、search（全库搜）。
  */
+import { relative } from 'node:path'
 import { catalog, listEntries, readEntry, searchAll } from './catalog.js'
 import { overview } from './insights.js'
+import { sessionActivity } from './session.js'
 
 export const ROUTE = '/api/dsh-memory/query'
 
@@ -23,7 +25,7 @@ function scopeOf(config, id) {
 }
 
 /** 纯函数，测试和路由共用。 */
-export function dispatch(config, body) {
+export function dispatch(config, body, ctx) {
   const action = body?.action
   if (action === 'overview') {
     return overview(config.scopes, config.root)
@@ -38,6 +40,23 @@ export function dispatch(config, body) {
   if (action === 'entries') {
     const scope = scopeOf(config, body.scope)
     return { entries: listEntries(scope, body.project === undefined || body.project === '' ? undefined : body.project) }
+  }
+  if (action === 'session') {
+    const sessionId = String(body.sessionId ?? '')
+    if (sessionId === '') throw new Error('sessionId is required')
+    const sessions = ctx?.get?.('sessions')
+    const session = sessions?.get?.(sessionId)
+    if (session === undefined) throw new Error('session not found')
+    const data = sessionActivity(session)
+    for (const write of data.writes) {
+      if (write.file === '') continue
+      const scope = config.scopes.find((item) => write.file === item.dir || write.file.startsWith(`${item.dir}/`))
+      if (scope !== undefined) {
+        write.scope = scope.id
+        write.relative = relative(scope.dir, write.file).split('\\').join('/')
+      }
+    }
+    return data
   }
   if (action === 'search') {
     const query = String(body.query ?? '').trim()
@@ -63,7 +82,7 @@ export function registerMemoryApi(ctx, config) {
         return json({ ok: false, error: 'invalid JSON body' }, 400)
       }
       try {
-        return json({ ok: true, value: dispatch(config, body) })
+        return json({ ok: true, value: dispatch(config, body, scoped) })
       } catch (error) {
         return json({ ok: false, error: String(error?.message ?? error) }, 400)
       }

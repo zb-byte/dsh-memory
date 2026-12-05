@@ -80,7 +80,7 @@ projects/<项目>/MEMORY.md 项目索引
 
 ## 视图
 
-侧边栏的「记忆」图标打开主栏仪表盘：KPI、近 8 周活动热力图、近 7 天柱状图、类型环形图、每个 scope 的卡片、健康检查，以及可筛选的条目表；点条目在右侧抽屉读原文，顶部搜索覆盖全部 scope。`projects/_old` 归档不计入。只读，写入仍走工具。数据接口是 `POST /api/dsh-memory/query`，只接受 `overview`、`catalog`、`entries`、`read`、`search`，只读 scope 内的 `.md`。
+侧边栏的「记忆」图标打开主栏仪表盘：KPI、近 8 周活动热力图、近 7 天柱状图、类型环形图、每个 scope 的卡片、健康检查，以及可筛选的条目表；点条目在右侧抽屉读原文，顶部搜索覆盖全部 scope。每个会话还有「记忆活动」标签页，看本会话的记忆调用时间线和写入的条目。`projects/_old` 归档不计入。只读，写入仍走工具。数据接口是 `POST /api/dsh-memory/query`，只接受 `overview`、`catalog`、`entries`、`read`、`search`，只读 scope 内的 `.md`。
 
 ## 安全边界
 

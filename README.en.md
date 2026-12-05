@@ -85,6 +85,7 @@ The plugin adds a **Memory** icon to the sidebar. It opens a main-column dashboa
 - **Scopes**: one card per scope with entries, projects, size, type mix, and last update.
 - **Health**: missing index lines, missing descriptions, oversized entries, duplicate names.
 - **Entries**: filter by scope and type, click a row to read it in a drawer; the top search box searches content across every scope and shows file, line, and the matching line.
+- **Session activity**: a **Memory activity** tab on every conversation shows this session's memory-tool calls (time, turn/step, arguments, result) and the memories it wrote; written entries open in the same drawer.
 
 Read-only: no editing or deleting; writes still go through `memory_write`. Entries under `projects/_old` stay out of the dashboard.
 

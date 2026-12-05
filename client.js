@@ -68,6 +68,17 @@ window.__ModuleLoader__.load({
       lines: 'lines',
       date: 'Date',
       count: 'Count',
+      sessionTab: 'Memory activity',
+      sessionCalls: 'Memory calls',
+      sessionSearch: 'Searches',
+      sessionWrite: 'Writes',
+      sessionForget: 'Forgets',
+      sessionTimeline: 'Calls in this session',
+      sessionWrites: 'Memories written in this session',
+      sessionEmpty: 'This session has not used memory yet.',
+      sessionPending: 'pending',
+      createdEntry: 'created',
+      updatedEntry: 'updated',
       truncated: 'Showing the first 100; narrow the filters to see more ({n} total).',
     }
     const ZH = {
@@ -117,6 +128,17 @@ window.__ModuleLoader__.load({
       lines: '行',
       date: '日期',
       count: '数量',
+      sessionTab: '记忆活动',
+      sessionCalls: '记忆调用',
+      sessionSearch: '搜索',
+      sessionWrite: '写入',
+      sessionForget: '遗忘',
+      sessionTimeline: '本会话的调用',
+      sessionWrites: '本会话生成的记忆',
+      sessionEmpty: '本会话还没有用过记忆。',
+      sessionPending: '等待结果',
+      createdEntry: '新建',
+      updatedEntry: '更新',
       truncated: '只显示前 100 条，用筛选缩小范围（共 {n} 条）。',
     }
 
@@ -222,6 +244,20 @@ window.__ModuleLoader__.load({
       .dm-result:hover { background: var(--dsw-alias-bg-layer-2); }
       .dm-result-file { color: var(--dsw-alias-brand-primary); font-size: 10px; word-break: break-all; }
       .dm-result-line { margin-top: 2px; color: var(--dsw-alias-label-secondary); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dm-session-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .dm-timeline { display: flex; flex-direction: column; }
+      .dm-call { display: grid; grid-template-columns: 58px 88px minmax(0, 1fr); gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; }
+      .dm-call:last-child { border-bottom: 0; }
+      .dm-call-time { color: var(--dsw-alias-label-secondary); font-size: 10px; font-variant-numeric: tabular-nums; }
+      .dm-call-main { min-width: 0; }
+      .dm-call-title { font-weight: 600; font-size: 11px; }
+      .dm-call-arg { margin-top: 2px; color: var(--dsw-alias-label-secondary); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .dm-call-result { margin-top: 2px; color: var(--dsw-alias-label-secondary); font-size: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .dm-call-result.dm-err { color: var(--dsw-alias-state-error-primary); }
+      .dm-call-badge { align-self: start; justify-self: start; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--dsw-alias-border-l1); font-size: 9px; color: var(--dsw-alias-label-secondary); }
+      .dm-write { display: block; width: 100%; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--dsw-alias-border-l1); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+      .dm-write:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dm-write:last-child { border-bottom: 0; }
       .dm-backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.35); display: flex; justify-content: flex-end; }
       .dm-drawer { width: min(760px, 94vw); height: 100%; background: var(--dsw-alias-bg-layer-1); border-left: 1px solid var(--dsw-alias-border-l2); display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(0,0,0,0.25); }
       .dm-drawer-head { display: flex; align-items: flex-start; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
@@ -769,6 +805,149 @@ window.__ModuleLoader__.load({
       )
     }
 
+    const TOOL_BADGE = {
+      memory_context: 'context',
+      memory_search: 'search',
+      memory_write: 'write',
+      memory_forget: 'forget',
+    }
+
+    function callSummary(call, t) {
+      if (call.name === 'memory_search' || call.name === 'memory_forget') return String(call.args.query ?? '')
+      if (call.name === 'memory_write') return String(call.args.name ?? call.args.description ?? '')
+      return t(TOOL_BADGE[call.name] ?? 'sessionCalls')
+    }
+
+    function SessionMemoryPage({ sessionId, t }) {
+      const [data, setData] = useState(null)
+      const [error, setError] = useState('')
+      const [loading, setLoading] = useState(true)
+      const [selected, setSelected] = useState(null)
+
+      const load = useCallback(async () => {
+        if (typeof sessionId !== 'string' || sessionId === '') return
+        setLoading(true)
+        setError('')
+        try {
+          setData(await query({ action: 'session', sessionId }))
+        } catch (cause) {
+          setError(String(cause?.message ?? cause))
+        } finally {
+          setLoading(false)
+        }
+      }, [sessionId])
+
+      useEffect(() => {
+        void load()
+      }, [load])
+
+      const openWrite = useCallback(async (write) => {
+        if (write.scope === undefined || write.relative === undefined) return
+        const base = { scope: write.scope, file: write.relative, name: write.name, content: '', loading: true }
+        setSelected(base)
+        try {
+          const value = await query({ action: 'read', scope: write.scope, file: write.relative })
+          setSelected({ ...base, content: value.content, loading: false })
+        } catch (cause) {
+          setSelected({ ...base, loading: false, error: String(cause?.message ?? cause) })
+        }
+      }, [])
+
+      const counts = data?.counts ?? { total: 0, search: 0, write: 0, forget: 0 }
+      const calls = data?.calls ?? []
+      const writes = data?.writes ?? []
+      const clock = (ms) => {
+        const date = new Date(ms)
+        return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+      }
+
+      return h(
+        'div',
+        { className: 'dm-page' },
+        h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
+        h(
+          'div',
+          { className: 'dm-wrap' },
+          h(
+            'div',
+            { className: 'dm-head' },
+            h(
+              'div',
+              null,
+              h('div', { className: 'dm-title' }, t('sessionTab')),
+              data === null ? null : h('div', { className: 'dm-root' }, data.cwd),
+            ),
+            h(
+              'div',
+              { className: 'dm-head-actions' },
+              h('button', { className: 'dm-btn', type: 'button', onClick: load }, t('refresh')),
+            ),
+          ),
+          error === '' ? null : h('div', { className: 'dm-error' }, `${t('failed')} ${error}`),
+          h(
+            'div',
+            { className: 'dm-kpis dm-session-kpis' },
+            h(Kpi, { label: t('sessionCalls'), value: String(counts.total), hint: '' }),
+            h(Kpi, { label: t('sessionSearch'), value: String(counts.search), hint: '' }),
+            h(Kpi, { label: t('sessionWrite'), value: String(counts.write), hint: '' }),
+            h(Kpi, { label: t('sessionForget'), value: String(counts.forget), hint: '' }),
+          ),
+          h(
+            'div',
+            { className: 'dm-card dm-list' },
+            h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionTimeline'))),
+            calls.length === 0
+              ? h('div', { className: 'dm-empty' }, loading ? t('loading') : t('sessionEmpty'))
+              : h(
+                  'div',
+                  { className: 'dm-timeline' },
+                  calls.map((call) =>
+                    h(
+                      'div',
+                      { key: call.id, className: 'dm-call' },
+                      h('div', { className: 'dm-call-time' }, clock(call.time)),
+                      h('div', { className: 'dm-call-badge' }, t(TOOL_BADGE[call.name] ?? 'sessionCalls')),
+                      h(
+                        'div',
+                        { className: 'dm-call-main' },
+                        h('div', { className: 'dm-call-title' }, callSummary(call, t)),
+                        h('div', { className: 'dm-call-arg' }, `T${call.turn} / S${call.step}`),
+                        h(
+                          'div',
+                          { className: call.result?.isError === true ? 'dm-call-result dm-err' : 'dm-call-result' },
+                          call.result === null ? t('sessionPending') : call.result.text.split('\n')[0],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+          ),
+          h(
+            'div',
+            { className: 'dm-card dm-list' },
+            h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionWrites'))),
+            writes.length === 0
+              ? h('div', { className: 'dm-empty' }, t('sessionEmpty'))
+              : writes.map((write) =>
+                  h(
+                    'button',
+                    {
+                      key: `${write.time}:${write.file}`,
+                      type: 'button',
+                      className: 'dm-write',
+                      onClick: () => openWrite(write),
+                    },
+                    h('div', { className: 'dm-name' }, write.name === '' ? write.file : write.name),
+                    h('div', { className: 'dm-desc' }, `${write.where} · ${write.updating ? t('updatedEntry') : t('createdEntry')}`),
+                    h('div', { className: 'dm-desc' }, write.description),
+                  ),
+                ),
+          ),
+        ),
+        selected === null ? null : h(Drawer, { selected, t, onClose: () => setSelected(null) }),
+      )
+    }
+
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
@@ -793,9 +972,16 @@ window.__ModuleLoader__.load({
               MemoryIcon,
             ),
           )
+          const disposeSession = ctx.slots.inject('conversation.view', () =>
+            ctx.slots.register(
+              { name: 'conversation.view', id: 'memory', order: 40, locale: NS, label: () => t('sessionTab') },
+              (props) => h(SessionMemoryPage, { ...props, t }),
+            ),
+          )
           return () => {
             disposeMain()
             disposeIcon()
+            disposeSession()
           }
         }, 'dsh-memory: view')
       },
