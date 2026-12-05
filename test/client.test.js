@@ -95,4 +95,9 @@ test('apply 注册 locale、main 页和侧边栏图标', () => {
   assert.equal(typeof page.type, 'function')
   const tree = page.type(page.props)
   assert.equal(typeof tree, 'object')
+
+  const shell = session.component({ sessionId: 'session-test', t: (key) => key })
+  const sessionPage = shell.children[0]
+  const sessionTree = sessionPage.type(sessionPage.props)
+  assert.equal(typeof sessionTree, 'object')
 })

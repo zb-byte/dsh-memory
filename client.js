@@ -1483,6 +1483,109 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function Ring({ value, cap, color, t }) {
+      const percent = Math.max(0, Math.min(100, cap === 0 ? 0 : Math.round((value / cap) * 100)))
+      const radius = 36
+      const circumference = 2 * Math.PI * radius
+      return h(
+        'div',
+        { className: 'dm-ring' },
+        h(
+          'svg',
+          { viewBox: '0 0 96 96', role: 'img' },
+          h('circle', { cx: 48, cy: 48, r: radius, fill: 'none', stroke: 'var(--dsw-alias-bg-layer-2)', strokeWidth: 8 }),
+          h('circle', {
+            cx: 48,
+            cy: 48,
+            r: radius,
+            fill: 'none',
+            stroke: color,
+            strokeWidth: 8,
+            strokeLinecap: 'round',
+            strokeDasharray: `${(percent / 100) * circumference} ${circumference}`,
+            transform: 'rotate(-90 48 48)',
+          }),
+          h('text', { className: 'dm-ring-value', x: 48, y: 50, textAnchor: 'middle' }, `${percent}%`),
+          h('text', { className: 'dm-ring-label', x: 48, y: 64, textAnchor: 'middle' }, t('usage')),
+        ),
+      )
+    }
+
+    function ToolMix({ counts, t }) {
+      const rows = [
+        ['memory_context', counts.context],
+        ['memory_search', counts.search],
+        ['memory_write', counts.write],
+        ['memory_forget', counts.forget],
+      ]
+      return h(
+        'div',
+        { className: 'dm-toolmix' },
+        h(
+          'div',
+          { className: 'dm-stack dm-stack-tall' },
+          rows.map(([name, value]) =>
+            value === 0
+              ? null
+              : h('span', {
+                  key: name,
+                  style: { width: `${(value / Math.max(1, counts.total)) * 100}%`, background: TOOL_COLORS[name] },
+                }),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'dm-type-list' },
+          rows.map(([name, value]) =>
+            h(
+              'div',
+              { key: name, className: 'dm-type-row' },
+              h('i', { style: { background: TOOL_COLORS[name] } }),
+              h('span', null, toolLabel(t, name)),
+              h('b', null, String(value)),
+            ),
+          ),
+        ),
+      )
+    }
+
+    function CallCard({ call, t, onOpen }) {
+      const meta = call.meta ?? {}
+      const result = call.result === null ? t('sessionPending') : call.result.text.split('\n')[0]
+      return h(
+        'button',
+        {
+          type: 'button',
+          className: 'dm-call-card',
+          style: { '--tone': TOOL_COLORS[call.name] },
+          onClick: () => onOpen(call),
+        },
+        h('span', { className: 'dm-call-dot' }),
+        h(
+          'span',
+          { className: 'dm-call-body' },
+          h(
+            'span',
+            { className: 'dm-call-top' },
+            h('span', { className: 'dm-call-tool' }, toolLabel(t, call.name)),
+            h('span', { className: 'dm-call-summary' }, callSummary(call, t)),
+            h('span', { className: 'dm-call-time' }, clock(call.time)),
+          ),
+          h(
+            'span',
+            { className: 'dm-call-chips' },
+            h('span', { className: 'dm-pill' }, `T${call.turn} / S${call.step}`),
+            meta.hits === undefined ? null : h('span', { className: 'dm-pill' }, `${meta.hits.length} ${t('hits')}`),
+            meta.files === undefined ? null : h('span', { className: 'dm-pill' }, `${meta.files} ${t('files')}`),
+            meta.chars === undefined ? null : h('span', { className: 'dm-pill' }, `${meta.chars} ${t('chars')}`),
+            meta.truncated === true ? h('span', { className: 'dm-pill dm-pill-warn' }, t('truncatedBadge')) : null,
+          ),
+          h('span', { className: call.result?.isError === true ? 'dm-call-snippet dm-err' : 'dm-call-snippet' }, result),
+        ),
+        h('span', { className: 'dm-call-chevron' }, '›'),
+      )
+    }
+
     function SessionMemoryPage({ sessionId, t }) {
       const [data, setData] = useState(null)
       const [error, setError] = useState('')
