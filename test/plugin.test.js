@@ -11,6 +11,9 @@ function fakeContext() {
   const ctx = {
     sections: [],
     get: () => undefined,
+    inject(_dependencies, callback) {
+      callback(ctx)
+    },
     systemPrompt: {
       section(value) {
         section = value

@@ -57,6 +57,10 @@ test('注册的 POST 路由返回 JSON 信封', async () => {
   const { config } = setup()
   let registered
   const ctx = {
+    inject(dependencies, callback) {
+      assert.equal(Array.from(dependencies).join(','), 'connection')
+      callback(ctx)
+    },
     get(name) {
       if (name !== 'connection') return undefined
       return {
@@ -73,7 +77,7 @@ test('注册的 POST 路由返回 JSON 信封', async () => {
     },
   }
 
-  assert.equal(registerMemoryApi(ctx, config), true)
+  registerMemoryApi(ctx, config)
   assert.equal(registered.path, ROUTE)
   assert.deepEqual(registered.methods, ['POST'])
 
@@ -94,6 +98,17 @@ test('注册的 POST 路由返回 JSON 信封', async () => {
 
 test('没有 connection 服务时静默跳过', () => {
   const { config } = setup()
-  const ctx = { get: () => undefined }
-  assert.equal(registerMemoryApi(ctx, config), false)
+  let called = false
+  const ctx = {
+    inject(dependencies, callback) {
+      called = true
+      callback(ctx)
+    },
+    get: () => undefined,
+    effect: () => {
+      throw new Error('must not register without connection')
+    },
+  }
+  registerMemoryApi(ctx, config)
+  assert.equal(called, true)
 })

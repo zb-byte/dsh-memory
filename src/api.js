@@ -44,29 +44,30 @@ export function dispatch(config, body) {
   throw new Error(`unknown action ${JSON.stringify(action)}`)
 }
 
-/** 注册路由；没有 connection 服务时静默跳过（Host 仍可用）。 */
+/** 注册路由；等 connection 服务就绪，没有该服务时静默跳过（Host 仍可用）。 */
 export function registerMemoryApi(ctx, config) {
-  const connection = ctx.get('connection')
-  const register = connection?.fetch?.register
-  if (typeof register !== 'function') return false
+  ctx.inject(['connection'], (scoped) => {
+    const connection = scoped.get('connection')
+    const register = connection?.fetch?.register
+    if (typeof register !== 'function') return
 
-  const handler = async (request) => {
-    let body
-    try {
-      body = await request.json()
-    } catch {
-      return json({ ok: false, error: 'invalid JSON body' }, 400)
+    const handler = async (request) => {
+      let body
+      try {
+        body = await request.json()
+      } catch {
+        return json({ ok: false, error: 'invalid JSON body' }, 400)
+      }
+      try {
+        return json({ ok: true, value: dispatch(config, body) })
+      } catch (error) {
+        return json({ ok: false, error: String(error?.message ?? error) }, 400)
+      }
     }
-    try {
-      return json({ ok: true, value: dispatch(config, body) })
-    } catch (error) {
-      return json({ ok: false, error: String(error?.message ?? error) }, 400)
-    }
-  }
 
-  ctx.effect(
-    () => register.call(connection.fetch, { path: ROUTE, methods: ['POST'], requestBody: 'buffered', fetch: handler }),
-    'dsh-memory: api',
-  )
-  return true
+    scoped.effect(
+      () => register.call(connection.fetch, { path: ROUTE, methods: ['POST'], requestBody: 'buffered', fetch: handler }),
+      'dsh-memory: api',
+    )
+  })
 }
