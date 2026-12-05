@@ -4,7 +4,7 @@
  */
 import { join } from 'node:path'
 import { bound, scopeOf } from './runtime.js'
-import { commitFile, deleteFiles, findMatches, readIndex, searchMemory, writeMemory } from './store.js'
+import { commitFiles, deleteFiles, findMatches, readIndex, searchMemory, writeMemory } from './store.js'
 
 const TEXT_OUTPUT = {
   schema: { type: 'string' },
@@ -69,9 +69,9 @@ function executeWrite(args, exec, ctx, config) {
     throw new Error('No memory scope is active for this directory. Set scopes[].always or scopes[].paths in the plugin config.')
   }
   const project = args.common === true ? undefined : (args.project ?? resolved.project)
-  const { file, updating } = writeMemory(resolved.primary, project, args, { denyPatterns: config.denyPatterns })
+  const { file, updating, touched } = writeMemory(resolved.primary, project, args, { denyPatterns: config.denyPatterns })
   const where = `${resolved.primary.id}/${project ?? 'common'}`
-  const committed = commitFile(file, `mem(${where}): ${file.split('/').pop()} [tool: dsh]`, config.autoCommit)
+  const committed = commitFiles(touched, `mem(${where}): ${file.split('/').pop()} [tool: dsh]`, config.autoCommit)
   return `${updating ? 'Updated' : 'Saved'} ${file} (${where})${committed ? ' and committed' : ''}.`
 }
 
@@ -87,8 +87,8 @@ function executeForget(args, exec, ctx, config) {
     const list = matches.map((item) => `${item.file} (line ${item.lines.join(', ')})`).join('\n')
     return bound(`Found ${matches.length} file(s) containing ${JSON.stringify(query)}:\n${list}\n\nNothing was deleted. Call memory_forget again with confirm: true to delete these files.`, 5000)
   }
-  const removed = deleteFiles(resolved.active, matches.map((item) => item.file))
-  for (const file of removed) commitFile(file, 'mem: forget [tool: dsh]', config.autoCommit)
+  const { removed, touched } = deleteFiles(resolved.active, matches.map((item) => item.file))
+  commitFiles(touched, 'mem: forget [tool: dsh]', config.autoCommit)
   return bound(`Deleted ${removed.length} file(s):\n${removed.join('\n')}`, 5000)
 }
 

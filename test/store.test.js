@@ -92,7 +92,7 @@ test('忘掉一条会删文件和索引行', () => {
   const { file } = writeMemory(scope, undefined, { name: 'temp', content: '这条以后要删掉' })
   const matches = findMatches([scope], undefined, '以后要删')
   assert.equal(matches.length, 1)
-  const removed = deleteFiles([scope], [file])
+  const { removed } = deleteFiles([scope], [file])
   assert.deepEqual(removed, [file])
   assert.equal(existsSync(file), false)
   assert.doesNotMatch(readIndex(scope), /temp/)

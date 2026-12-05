@@ -223,13 +223,16 @@ export function writeMemory(scope, project, input, options = {}) {
   ensureDir(dirname(file))
   writeFileSync(file, stringifyFrontmatter(data, content), 'utf8')
 
+  const touched = [file]
   if (project === undefined) {
     upsertGeneralLine(scope, `- [${slug}](memories/${slug}.md) — ${description}`, `](memories/${slug}.md)`)
+    touched.push(layout(scope).index)
   } else {
     upsertProjectLine(scope, project, `- [${slug}](${slug}.md) — ${description}`, `](${slug}.md)`)
     upsertProjectCount(scope, project)
+    touched.push(join(layout(scope).projects, project, INDEX), layout(scope).index)
   }
-  return { file, updating }
+  return { file, updating, touched }
 }
 
 /* ------------------------------------------------------------------ 读取 */
@@ -291,6 +294,7 @@ export function findMatches(scopes, project, keyword) {
 /** 删除给定文件并同步索引；返回真正删掉的文件。 */
 export function deleteFiles(scopes, files) {
   const removed = []
+  const touched = []
   for (const file of files) {
     if (!existsSync(file)) continue
     const scope = scopes.find((item) => {
@@ -302,10 +306,14 @@ export function deleteFiles(scopes, files) {
     removeIndexLine(scope, file)
     removed.push(file)
     const rel = relPath(scope, file)
+    touched.push(layout(scope).index)
     const match = /^projects\/([^/]+)\//.exec(rel)
-    if (match !== null) upsertProjectCount(scope, match[1])
+    if (match !== null) {
+      upsertProjectCount(scope, match[1])
+      touched.push(join(layout(scope).projects, match[1], INDEX))
+    }
   }
-  return removed
+  return { removed, touched }
 }
 
 export function readIndex(scope) {
@@ -334,13 +342,18 @@ function gitRoot(dir) {
   return undefined
 }
 
-/** 只提交本次动到的文件，不推送。返回是否真的产生了提交。 */
-export function commitFile(file, message, enabled) {
-  if (!enabled) return false
-  const root = gitRoot(dirname(file))
+/** 只提交本次动到的文件（记忆 + 索引），不推送。返回是否真的产生了提交。 */
+export function commitFiles(files, message, enabled) {
+  if (!enabled || files.length === 0) return false
+  const root = gitRoot(dirname(files[0]))
   if (root === undefined) return false
+  const inside = files.filter((file) => {
+    const rel = relative(root, file)
+    return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel)
+  })
+  if (inside.length === 0) return false
   try {
-    execFileSync('git', ['add', '--', file], { cwd: root, stdio: 'ignore' })
+    execFileSync('git', ['add', '--', ...inside], { cwd: root, stdio: 'ignore' })
     execFileSync('git', ['diff', '--cached', '--quiet'], { cwd: root, stdio: 'ignore' })
     return false // 没有差异
   } catch (error) {
