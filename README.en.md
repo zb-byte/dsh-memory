@@ -76,6 +76,16 @@ One memory is one file. Writing appends a line to the matching index; indexes ar
 | `memory_write` | Write one entry; reusing a name updates it; secrets are refused |
 | `memory_forget` | List matches, then delete with `confirm: true` |
 
+## View
+
+The plugin adds a **Memory** icon to the sidebar. It opens a main-column browser:
+
+- Scopes on the left, shared entries and projects in the middle, the selected entry on the right.
+- The search box covers every scope (shared plus all projects) and shows file, line number, and the matching line.
+- Read-only: browse, search, open the raw text. Writes still go through `memory_write`.
+
+The page reads `POST /api/dsh-memory/query`, a same-origin route registered on the Host with the same browser authentication. It accepts only `catalog`, `entries`, `read`, and `search`, and only reads `.md` files inside a scope.
+
 ## Safety
 
 - Secrets: private keys, common token formats, `KEY=value` passwords (including `_TOKEN` suffixes and Chinese key names), ID numbers, and Luhn-valid card numbers are refused. `${VAR}`, `$VAR`, and `<...>` placeholders pass; add `memory-allow` to a line for an explicit exemption.

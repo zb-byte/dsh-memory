@@ -76,6 +76,16 @@ projects/<项目>/MEMORY.md 项目索引
 | `memory_write` | 写一条；同名更新；含密钥拒绝 |
 | `memory_forget` | 先列命中，`confirm: true` 才删 |
 
+## 视图
+
+安装后侧边栏多一个「记忆」图标，点开是主栏的记忆浏览器：
+
+- 左边是 scope，中间是通用条目和项目列表，右边是条目原文。
+- 顶部搜索框搜全部 scope（通用 + 所有项目），结果显示文件名、行号和命中行。
+- 只读：查看、搜索、打开原文；写入仍然走 `memory_write` 工具。
+
+页面数据来自 Host 注册的 `POST /api/dsh-memory/query`，和页面同源、走同一套浏览器鉴权，只接受 `catalog`、`entries`、`read`、`search` 四个动作，只读 scope 目录里的 `.md`。
+
 ## 安全
 
 - 写前扫私钥、常见 token、`KEY=value` 密码（含 `_TOKEN` 后缀和中文键名）、身份证、Luhn 通过的银行卡号。`${VAR}`、`$VAR`、`<...>` 放行；单行可用 `memory-allow` 豁免。

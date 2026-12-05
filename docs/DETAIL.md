@@ -78,6 +78,10 @@ projects/<项目>/MEMORY.md 项目索引
 | `memory_write` | 写一条；同名写入视为更新；含密钥直接拒绝 |
 | `memory_forget` | 先列出命中，`confirm: true` 才删文件并清理索引 |
 
+## 视图
+
+侧边栏的「记忆」图标打开主栏浏览器：左边 scope，中间通用条目和项目，右边条目原文；顶部搜索覆盖全部 scope。只读，写入仍走工具。数据接口是 `POST /api/dsh-memory/query`，只接受 `catalog`、`entries`、`read`、`search`，只读 scope 内的 `.md`。
+
 ## 安全边界
 
 - **密钥**：写之前扫私钥、常见 token 格式、`KEY=value` 形式的密码（含 `_TOKEN` 这类后缀和中文键名）、身份证、Luhn 通过的银行卡号。只写 `${VAR}`、`$VAR`、`<...>` 这类变量名会放行；某一行确需豁免可以加 `memory-allow`。

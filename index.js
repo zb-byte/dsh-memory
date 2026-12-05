@@ -10,6 +10,7 @@ import { normalizeConfig } from './src/config.js'
 import { buildDigest } from './src/digest.js'
 import { scopeOf } from './src/runtime.js'
 import { registerTools } from './src/tools.js'
+import { registerMemoryApi } from './src/api.js'
 
 /** Cordis 插件名，Loader 诊断里会显示。 */
 export const name = 'dsh-memory'
@@ -36,4 +37,5 @@ export function apply(ctx, rawConfig = {}) {
   })
 
   registerTools(ctx, config)
+  registerMemoryApi(ctx, config)
 }

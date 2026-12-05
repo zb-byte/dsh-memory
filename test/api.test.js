@@ -1,0 +1,99 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { normalizeConfig } from '../src/config.js'
+import { dispatch, registerMemoryApi, ROUTE } from '../src/api.js'
+
+function setup() {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-memory-api-'))
+  mkdirSync(join(root, 'work', 'memories'), { recursive: true })
+  mkdirSync(join(root, 'work', 'projects', 'demo'), { recursive: true })
+  writeFileSync(
+    join(root, 'work', 'memories', 'note.md'),
+    '---\nname: note\ndescription: 一条笔记\n---\n记住这件事。\n',
+    'utf8',
+  )
+  writeFileSync(
+    join(root, 'work', 'projects', 'demo', 'plan.md'),
+    '---\nname: plan\ndescription: 项目计划\n---\n先做视图。\n',
+    'utf8',
+  )
+  const config = normalizeConfig({
+    root,
+    scopes: [{ id: 'work', dir: 'work', always: true }],
+  })
+  return { root, config }
+}
+
+test('catalog / entries / read / search 四个动作', () => {
+  const { config } = setup()
+
+  const catalog = dispatch(config, { action: 'catalog' })
+  assert.equal(catalog.scopes.length, 1)
+  assert.equal(catalog.scopes[0].id, 'work')
+  assert.equal(catalog.scopes[0].entries[0].name, 'note')
+  assert.equal(catalog.scopes[0].projects[0].key, 'demo')
+
+  const entries = dispatch(config, { action: 'entries', scope: 'work', project: 'demo' })
+  assert.equal(entries.entries[0].name, 'plan')
+
+  const read = dispatch(config, { action: 'read', scope: 'work', file: 'projects/demo/plan.md' })
+  assert.match(read.content, /先做视图/)
+
+  const search = dispatch(config, { action: 'search', query: '视图' })
+  assert.equal(search.results.length, 1)
+  assert.equal(search.results[0].file, 'projects/demo/plan.md')
+})
+
+test('未知动作和未知 scope 报错', () => {
+  const { config } = setup()
+  assert.throws(() => dispatch(config, { action: 'nope' }), /unknown action/)
+  assert.throws(() => dispatch(config, { action: 'read', scope: 'missing', file: 'x.md' }), /unknown scope/)
+})
+
+test('注册的 POST 路由返回 JSON 信封', async () => {
+  const { config } = setup()
+  let registered
+  const ctx = {
+    get(name) {
+      if (name !== 'connection') return undefined
+      return {
+        fetch: {
+          register(route) {
+            registered = route
+            return () => Promise.resolve()
+          },
+        },
+      }
+    },
+    effect(callback) {
+      callback()
+    },
+  }
+
+  assert.equal(registerMemoryApi(ctx, config), true)
+  assert.equal(registered.path, ROUTE)
+  assert.deepEqual(registered.methods, ['POST'])
+
+  const ok = await registered.fetch(
+    new Request('http://localhost' + ROUTE, { method: 'POST', body: JSON.stringify({ action: 'search', query: '视图' }) }),
+  )
+  assert.equal(ok.status, 200)
+  const payload = await ok.json()
+  assert.equal(payload.ok, true)
+  assert.equal(payload.value.results.length, 1)
+
+  const bad = await registered.fetch(
+    new Request('http://localhost' + ROUTE, { method: 'POST', body: JSON.stringify({ action: 'nope' }) }),
+  )
+  assert.equal(bad.status, 400)
+  assert.equal((await bad.json()).ok, false)
+})
+
+test('没有 connection 服务时静默跳过', () => {
+  const { config } = setup()
+  const ctx = { get: () => undefined }
+  assert.equal(registerMemoryApi(ctx, config), false)
+})

@@ -76,6 +76,10 @@ One memory is one file. Writing appends a line to the matching index and preserv
 | `memory_write` | Write one entry; reusing a name updates it; secrets are refused |
 | `memory_forget` | List matches, then delete with `confirm: true` |
 
+## View
+
+The **Memory** icon in the sidebar opens a main-column browser: scopes on the left, shared entries and projects in the middle, the raw entry on the right. Search covers every scope. It is read-only; writes still go through the tools. Data comes from `POST /api/dsh-memory/query`, which accepts only `catalog`, `entries`, `read`, and `search` and reads only `.md` files inside a scope.
+
 ## Safety and limits
 
 - Secrets: private keys, token formats, `KEY=value` passwords (including `_TOKEN` suffixes and Chinese key names), ID numbers, and Luhn-valid card numbers are refused. `${VAR}`, `$VAR`, and `<...>` pass; add `memory-allow` to a line for an explicit exemption.
