@@ -389,6 +389,12 @@ window.__ModuleLoader__.load({
       .dm-recent-desc { font-size: 9px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .dm-recent-time { font-size: 9px; color: var(--dsw-alias-label-secondary); flex: none; }
       .dm-session-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .dm-session-wrap { padding: 12px 16px 32px; }
+      .dm-slim-bar { display: flex; align-items: center; gap: 8px; padding: 4px 2px 9px; margin-bottom: 10px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+      .dm-slim-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-state-success-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-success-primary) 18%, transparent); animation: dm-pulse 1.8s ease-in-out infinite; flex: none; }
+      .dm-slim-title { font-size: 12px; font-weight: 650; }
+      .dm-slim-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: var(--dsw-alias-label-secondary); }
+      .dm-slim-bar .dm-btn { margin-left: auto; padding: 4px 9px; font-size: 10px; }
       .dm-session-stack { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
       .dm-injection-card { }
       .dm-injection-body { display: flex; align-items: center; gap: 14px; }
@@ -528,7 +534,13 @@ window.__ModuleLoader__.load({
         .dm-charts { grid-template-columns: 1fr 1fr; }
         .dm-scopes { grid-template-columns: 1fr 1fr; }
         .dm-session-grid { grid-template-columns: 1fr; }
-        .dm-session-stack { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+        .dm-session-wrap { padding: 12px 16px 32px; }
+      .dm-slim-bar { display: flex; align-items: center; gap: 8px; padding: 4px 2px 9px; margin-bottom: 10px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+      .dm-slim-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dsw-alias-state-success-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dsw-alias-state-success-primary) 18%, transparent); animation: dm-pulse 1.8s ease-in-out infinite; flex: none; }
+      .dm-slim-title { font-size: 12px; font-weight: 650; }
+      .dm-slim-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: var(--dsw-alias-label-secondary); }
+      .dm-slim-bar .dm-btn { margin-left: auto; padding: 4px 9px; font-size: 10px; }
+      .dm-session-stack { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
       .dm-injection-card { }
       .dm-injection-body { display: flex; align-items: center; gap: 14px; }
       .dm-injection-main { min-width: 0; flex: 1; }
@@ -1640,19 +1652,14 @@ window.__ModuleLoader__.load({
         h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
         h(
           'div',
-          { className: 'dm-wrap' },
+          { className: 'dm-wrap dm-session-wrap' },
           h(
-            'header',
-            { className: 'dm-hero-main dm-session-hero' },
-            h(
-              'div',
-              { className: 'dm-hero-left' },
-              h('div', { className: 'dm-eyebrow' }, 'SESSION MEMORY'),
-              h('div', { className: 'dm-title' }, t('sessionTab')),
-              h('div', { className: 'dm-root', title: data?.cwd ?? '' }, subtitle),
-              h('div', { className: 'dm-live' }, h('span', { className: 'dm-live-dot' }), t('sessionLive')),
-            ),
-            h('div', { className: 'dm-hero-actions' }, h('button', { className: 'dm-btn', type: 'button', onClick: () => load() }, t('refresh'))),
+            'div',
+            { className: 'dm-slim-bar' },
+            h('span', { className: 'dm-slim-dot', title: t('sessionLive') }),
+            h('span', { className: 'dm-slim-title' }, t('sessionTab')),
+            h('span', { className: 'dm-slim-meta', title: data?.cwd ?? '' }, subtitle),
+            h('button', { className: 'dm-btn', type: 'button', onClick: () => load() }, t('refresh')),
           ),
           error === '' ? null : h('div', { className: 'dm-error' }, `${t('failed')} ${error}`),
           h(
