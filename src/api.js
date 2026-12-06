@@ -63,6 +63,7 @@ export function dispatch(config, body, ctx) {
       budget: config.budgetChars,
       truncated: digest.includes('（系统提示已截断）'),
       profileChars: readText(config.profile).length,
+      digest,
     }
     const searchedScopes = resolved.active.map((scope) => scope.id)
     for (const call of data.calls) {

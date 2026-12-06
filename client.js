@@ -80,6 +80,7 @@ window.__ModuleLoader__.load({
       truncatedCalls: 'truncated',
       usage: 'used',
       overview: 'Overview',
+      viewInjection: 'View injected content',
       topHits: 'Top hits',
       viewAll: 'View all',
       index: 'Index',
@@ -90,7 +91,7 @@ window.__ModuleLoader__.load({
       sessionSearch: 'Searches',
       sessionWrite: 'Writes',
       sessionForget: 'Forgets',
-      sessionTimeline: 'Calls in this session',
+      sessionTimeline: 'Session calls',
       sessionWrites: 'Memories written in this session',
       sessionEmpty: 'This session has not used memory yet.',
       sessionPending: 'pending',
@@ -182,6 +183,7 @@ window.__ModuleLoader__.load({
       truncatedCalls: '截断',
       usage: '已用',
       overview: '概览',
+      viewInjection: '查看注入内容',
       topHits: '命中预览',
       viewAll: '查看全部',
       index: '索引',
@@ -192,7 +194,7 @@ window.__ModuleLoader__.load({
       sessionSearch: '搜索',
       sessionWrite: '写入',
       sessionForget: '遗忘',
-      sessionTimeline: '本会话的调用',
+      sessionTimeline: '会话调用',
       sessionWrites: '本会话生成的记忆',
       sessionEmpty: '本会话还没有用过记忆。',
       sessionPending: '等待结果',
@@ -387,6 +389,12 @@ window.__ModuleLoader__.load({
       .dm-recent-desc { font-size: 9px; color: var(--dsw-alias-label-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .dm-recent-time { font-size: 9px; color: var(--dsw-alias-label-secondary); flex: none; }
       .dm-session-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .dm-session-stack { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+      .dm-injection-card { }
+      .dm-injection-body { display: flex; align-items: center; gap: 14px; }
+      .dm-injection-main { min-width: 0; flex: 1; }
+      .dm-injection-preview { margin: 6px 0 4px; max-height: 120px; overflow: hidden; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; line-height: 1.5; color: var(--dsw-alias-label-secondary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 8px 10px; background: var(--dsw-alias-bg-base); }
+      .dm-pill i { display: inline-block; width: 6px; height: 6px; border-radius: 2px; margin-right: 3px; }
       .dm-session-bento { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr); gap: 12px; margin-bottom: 14px; }
       .dm-session-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
       .dm-rail-card { min-width: 0; }
@@ -520,7 +528,13 @@ window.__ModuleLoader__.load({
         .dm-charts { grid-template-columns: 1fr 1fr; }
         .dm-scopes { grid-template-columns: 1fr 1fr; }
         .dm-session-grid { grid-template-columns: 1fr; }
-        .dm-session-bento { grid-template-columns: 1fr; }
+        .dm-session-stack { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+      .dm-injection-card { }
+      .dm-injection-body { display: flex; align-items: center; gap: 14px; }
+      .dm-injection-main { min-width: 0; flex: 1; }
+      .dm-injection-preview { margin: 6px 0 4px; max-height: 120px; overflow: hidden; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; line-height: 1.5; color: var(--dsw-alias-label-secondary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; padding: 8px 10px; background: var(--dsw-alias-bg-base); }
+      .dm-pill i { display: inline-block; width: 6px; height: 6px; border-radius: 2px; margin-right: 3px; }
+      .dm-session-bento { grid-template-columns: 1fr; }
         .dm-bento { grid-template-columns: 1fr; }
         .dm-hero-kpis { width: 100%; }
         .dm-hero-actions { width: 100%; }
@@ -1517,44 +1531,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function ToolMix({ counts, t }) {
-      const rows = [
-        ['memory_context', counts.context],
-        ['memory_search', counts.search],
-        ['memory_write', counts.write],
-        ['memory_forget', counts.forget],
-      ]
-      return h(
-        'div',
-        { className: 'dm-toolmix' },
-        h(
-          'div',
-          { className: 'dm-stack dm-stack-tall' },
-          rows.map(([name, value]) =>
-            value === 0
-              ? null
-              : h('span', {
-                  key: name,
-                  style: { width: `${(value / Math.max(1, counts.total)) * 100}%`, background: TOOL_COLORS[name] },
-                }),
-          ),
-        ),
-        h(
-          'div',
-          { className: 'dm-type-list' },
-          rows.map(([name, value]) =>
-            h(
-              'div',
-              { key: name, className: 'dm-type-row' },
-              h('i', { style: { background: TOOL_COLORS[name] } }),
-              h('span', null, toolLabel(t, name)),
-              h('b', null, String(value)),
-            ),
-          ),
-        ),
-      )
-    }
-
     function CallCard({ call, t, onOpen }) {
       const meta = call.meta ?? {}
       const result = call.result === null ? t('sessionPending') : call.result.text.split('\n')[0]
@@ -1627,24 +1603,11 @@ window.__ModuleLoader__.load({
         return () => clearInterval(timer)
       }, [load])
 
-      const openWrite = useCallback(async (write) => {
-        if (write.scope === undefined || write.relative === undefined) return
-        const base = { scope: write.scope, file: write.relative, name: write.name, content: '', loading: true }
-        setSelected(base)
-        try {
-          const value = await query({ action: 'read', scope: write.scope, file: write.relative })
-          setSelected({ ...base, content: value.content, loading: false })
-        } catch (cause) {
-          setSelected({ ...base, loading: false, error: String(cause?.message ?? cause) })
-        }
-      }, [])
-
       const counts = data?.counts ?? { total: 0, context: 0, search: 0, write: 0, forget: 0 }
       const calls = data?.calls ?? []
-      const writes = data?.writes ?? []
       const injection = data?.injection
+      const injectionText = injection !== undefined && typeof injection.digest === 'string' ? injection.digest : ''
       const shortId = typeof sessionId === 'string' ? sessionId.slice(-8) : '—'
-
       const turns = useMemo(() => {
         const result = []
         for (const call of calls) {
@@ -1655,14 +1618,21 @@ window.__ModuleLoader__.load({
         return result
       }, [calls])
 
-      const recap = useMemo(() => {
-        const searches = calls.filter((call) => call.name === 'memory_search' && call.meta !== undefined)
-        const hits = searches.reduce((sum, call) => sum + (call.meta.hits?.length ?? 0), 0)
-        const files = new Set(searches.flatMap((call) => (call.meta.hits ?? []).map((hit) => hit.file))).size
-        const chars = searches.reduce((sum, call) => sum + (call.meta.chars ?? 0), 0)
-        const truncated = searches.filter((call) => call.meta.truncated === true).length
-        return { searches: searches.length, hits, files, avg: searches.length === 0 ? 0 : Math.round(chars / searches.length), truncated }
-      }, [calls])
+      const subtitle =
+        injection === undefined
+          ? `${shortId} · ${data?.cwd ?? ''}`
+          : `${shortId} · ${(injection.scopes ?? []).join(' + ') || '—'}${injection.project === null || injection.project === undefined ? '' : ` / ${injection.project}`}`
+
+      const openInjection = () => {
+        if (injection === undefined) return
+        setSelected({
+          scope: 'system',
+          file: 'injected-memory',
+          name: t('sessionInjection'),
+          content: injectionText,
+          loading: false,
+        })
+      }
 
       return h(
         'div',
@@ -1679,40 +1649,71 @@ window.__ModuleLoader__.load({
               { className: 'dm-hero-left' },
               h('div', { className: 'dm-eyebrow' }, 'SESSION MEMORY'),
               h('div', { className: 'dm-title' }, t('sessionTab')),
-              h('div', { className: 'dm-root' }, `${shortId} · ${data?.cwd ?? ''}`),
-              h(
-                'div',
-                { className: 'dm-live' },
-                h('span', { className: 'dm-live-dot' }),
-                t('sessionLive'),
-              ),
-            ),
-            h(
-              'div',
-              { className: 'dm-hero-kpis' },
-              h(MiniKpi, { label: t('context'), value: String(counts.context), tone: TOOL_COLORS.memory_context }),
-              h(MiniKpi, { label: t('sessionSearch'), value: String(counts.search), tone: TOOL_COLORS.memory_search }),
-              h(MiniKpi, { label: t('sessionWrite'), value: String(counts.write), tone: TOOL_COLORS.memory_write }),
-              h(MiniKpi, { label: t('sessionForget'), value: String(counts.forget), tone: TOOL_COLORS.memory_forget }),
+              h('div', { className: 'dm-root', title: data?.cwd ?? '' }, subtitle),
+              h('div', { className: 'dm-live' }, h('span', { className: 'dm-live-dot' }), t('sessionLive')),
             ),
             h('div', { className: 'dm-hero-actions' }, h('button', { className: 'dm-btn', type: 'button', onClick: () => load() }, t('refresh'))),
           ),
           error === '' ? null : h('div', { className: 'dm-error' }, `${t('failed')} ${error}`),
           h(
             'div',
-            { className: 'dm-session-bento' },
+            { className: 'dm-session-stack' },
+            injection === undefined
+              ? null
+              : h(
+                  'div',
+                  { className: 'dm-card dm-injection-card' },
+                  h(
+                    'div',
+                    { className: 'dm-card-head' },
+                    h('div', { className: 'dm-card-title' }, t('sessionInjection')),
+                    h(
+                      'div',
+                      { className: 'dm-pills' },
+                      (injection.scopes ?? []).map((scope) => h('span', { key: scope, className: 'dm-pill' }, scope)),
+                      injection.project === null || injection.project === undefined ? null : h('span', { className: 'dm-pill' }, `${t('project')} ${injection.project}`),
+                      injection.truncated ? h('span', { className: 'dm-pill dm-pill-warn' }, t('truncatedBadge')) : null,
+                    ),
+                  ),
+                  h(
+                    'div',
+                    { className: 'dm-injection-body' },
+                    h(Ring, {
+                      value: injection.chars ?? 0,
+                      cap: injection.budget ?? 0,
+                      color: injection.truncated ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-brand-primary)',
+                      t,
+                    }),
+                    h(
+                      'div',
+                      { className: 'dm-injection-main' },
+                      h(
+                        'div',
+                        { className: 'dm-scope-meta' },
+                        `${injection.chars ?? 0} / ${injection.budget ?? 0} ${t('sessionChars')} · ${injection.profileChars ?? 0} ${t('chars')} profile`,
+                      ),
+                      h('pre', { className: 'dm-injection-preview' }, injectionText.slice(0, 900)),
+                      h('button', { type: 'button', className: 'dm-link', onClick: openInjection }, t('viewInjection')),
+                    ),
+                  ),
+                ),
+          ),
             h(
               'div',
-              { className: 'dm-card dm-rail-card' },
+              { className: 'dm-card dm-list' },
               h(
                 'div',
-                { className: 'dm-card-head' },
-                h('div', { className: 'dm-card-title' }, t('sessionTimeline')),
+                { className: 'dm-list-head' },
+                h('div', { className: 'dm-list-title' }, t('sessionTimeline')),
                 h(
                   'div',
                   { className: 'dm-pills' },
-                  h('span', { className: 'dm-pill' }, `${turns.length} ${t('turns')}`),
+                  h('span', { className: 'dm-pill' }, h('i', { style: { background: TOOL_COLORS.memory_context } }), `${t('context')} ${counts.context}`),
+                  h('span', { className: 'dm-pill' }, h('i', { style: { background: TOOL_COLORS.memory_search } }), `${t('sessionSearch')} ${counts.search}`),
+                  h('span', { className: 'dm-pill' }, h('i', { style: { background: TOOL_COLORS.memory_write } }), `${t('write')} ${counts.write}`),
+                  h('span', { className: 'dm-pill' }, h('i', { style: { background: TOOL_COLORS.memory_forget } }), `${t('forget')} ${counts.forget}`),
                 ),
+                h('span', { className: 'dm-pill' }, `${turns.length} ${t('turns')}`),
               ),
               calls.length === 0
                 ? h('div', { className: 'dm-empty' }, loading ? t('loading') : t('sessionEmptyHint').replace('{id}', shortId))
@@ -1751,92 +1752,6 @@ window.__ModuleLoader__.load({
                     ),
                   ),
             ),
-            h(
-              'div',
-              { className: 'dm-session-side' },
-              injection === undefined
-                ? null
-                : h(
-                    'div',
-                    { className: 'dm-card' },
-                    h('div', { className: 'dm-card-title' }, t('sessionInjection')),
-                    h(
-                      'div',
-                      { className: 'dm-side-flex' },
-                      h(Ring, {
-                        value: injection.chars,
-                        cap: injection.budget,
-                        color: injection.truncated ? 'var(--dsw-alias-state-warn-primary)' : 'var(--dsw-alias-brand-primary)',
-                        t,
-                      }),
-                      h(
-                        'div',
-                        { className: 'dm-side-col' },
-                        h(
-                          'div',
-                          { className: 'dm-pills' },
-                          injection.scopes.map((scope) => h('span', { key: scope, className: 'dm-pill' }, scope)),
-                          injection.project === null ? null : h('span', { className: 'dm-pill' }, `${t('project')} ${injection.project}`),
-                        ),
-                        h('div', { className: 'dm-scope-meta' }, `${injection.chars} / ${injection.budget} ${t('sessionChars')}`),
-                        h('div', { className: 'dm-scope-meta' }, `${injection.profileChars} ${t('chars')} · profile`),
-                      ),
-                    ),
-                  ),
-              h(
-                'div',
-                { className: 'dm-card' },
-                h('div', { className: 'dm-card-title' }, t('toolMix')),
-                h(ToolMix, { counts, t }),
-              ),
-              h(
-                'div',
-                { className: 'dm-card' },
-                h('div', { className: 'dm-card-title' }, t('recallSummary')),
-                h(
-                  'div',
-                  { className: 'dm-recap-grid' },
-                  h('div', { className: 'dm-recap' }, h('b', null, String(recap.searches)), h('span', null, t('sessionSearch'))),
-                  h('div', { className: 'dm-recap' }, h('b', null, String(recap.hits)), h('span', null, t('hits'))),
-                  h('div', { className: 'dm-recap' }, h('b', null, String(recap.files)), h('span', null, t('files'))),
-                  h('div', { className: 'dm-recap' }, h('b', null, String(recap.avg)), h('span', null, t('avgChars'))),
-                  h('div', { className: 'dm-recap' }, h('b', null, String(recap.truncated)), h('span', null, t('truncatedCalls'))),
-                ),
-              ),
-            ),
-          ),
-          h(
-            'div',
-            { className: 'dm-card dm-list' },
-            h('div', { className: 'dm-list-head' }, h('div', { className: 'dm-list-title' }, t('sessionWrites'))),
-            writes.length === 0
-              ? h('div', { className: 'dm-empty' }, t('sessionNoWrites'))
-              : h(
-                  'div',
-                  { className: 'dm-write-grid' },
-                  writes.map((write) =>
-                    h(
-                      'button',
-                      {
-                        key: `${write.time}:${write.file}`,
-                        type: 'button',
-                        className: 'dm-write-card',
-                        style: { '--tone': colorOf(`${write.scope ?? ''}:${write.relative ?? write.file}`) },
-                        onClick: () => openWrite(write),
-                      },
-                      h(
-                        'div',
-                        { className: 'dm-write-top' },
-                        h('span', { className: 'dm-write-name' }, write.name === '' ? write.file : write.name),
-                        h('span', { className: 'dm-pill' }, write.type),
-                        h('span', { className: 'dm-call-time' }, clock(write.time)),
-                      ),
-                      h('div', { className: 'dm-scope-meta' }, `${write.where} · ${write.updating ? t('updatedEntry') : t('createdEntry')}`),
-                      h('div', { className: 'dm-write-desc' }, write.description),
-                    ),
-                  ),
-                ),
-          ),
         ),
         detail === null ? null : h(CallDrawer, { call: detail, t, onClose: () => setDetail(null) }),
         selected === null ? null : h(Drawer, { selected, t, onClose: () => setSelected(null) }),

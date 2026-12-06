@@ -93,6 +93,7 @@ test('session 动作提取当前会话的记忆活动并补上 scope', () => {
   assert.ok(data.injection.chars > 0)
   assert.equal(data.injection.budget, config.budgetChars)
   assert.equal(typeof data.injection.truncated, 'boolean')
+  assert.match(data.injection.digest, /## Memory/)
 })
 
 test('未知动作和未知 scope 报错', () => {

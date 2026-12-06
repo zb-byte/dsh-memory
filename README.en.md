@@ -86,7 +86,7 @@ The plugin adds a **Memory** icon to the sidebar. It opens a main-column dashboa
 - **Recent memories**: a compact list ordered by update time; click to read.
 - **Health**: missing index lines, missing descriptions, oversized entries, duplicate names.
 - **Entries**: filter by scope and type, click a row to read it in a drawer; the top search box searches content across every scope and shows file, line, and the matching line.
-- **Session activity**: a **Memory activity** tab on every conversation. A hero header carries the session id, a live dot, and four mini KPIs; the left side groups calls by turn into a rail of tool-colored cards with hit/file/character chips and truncation badges (click for a tabbed drawer with overview, parameters, recalled hits with highlights, character cap, truncation state, and raw result); the right side shows an injection budget ring, tool mix, and recall summary; below, the memories written in this session open in the same drawer.
+- **Session activity**: a **Memory activity** tab with two focused blocks — **memory injected into this session** (scopes, project, budget ring, characters, a digest preview, and a **View injected content** drawer) and **session calls** (calls grouped by turn on a rail, tool-colored, with hit/file/character chips and truncation badges; click one for a tabbed drawer with parameters, recalled hits, truncation, and the raw result). Write calls appear on the same rail and open their written content.
 
 Read-only: no editing or deleting; writes still go through `memory_write`. Entries under `projects/_old` stay out of the dashboard.
 
